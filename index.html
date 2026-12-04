@@ -1,680 +1,411 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mustafapasha | Arena 1v1</title>
-<meta name="theme-color" content="#09131b"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071019;color:#fff;font-family:Arial,sans-serif;overscroll-behavior:none}
-#game{position:fixed;inset:0}canvas{display:block}
-#intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#344b4b 0%,#111d27 48%,#050a10 100%);padding:18px}
-.introbox{width:min(460px,100%);text-align:center;padding:26px 20px;border:1px solid #e8b95c88;border-radius:22px;background:#09131bdc;box-shadow:0 20px 90px #000b;max-height:95vh;overflow-y:auto}
-.logo{font-size:clamp(30px,8vw,50px);font-weight:1000;letter-spacing:2px;color:#f5c56a;text-shadow:0 3px 0 #75461c,0 0 25px #e89b36aa;margin:0 0 2px}
-.sub{letter-spacing:4px;color:#d9e2e4;font-size:11px;margin-bottom:16px}
-.introbox p{font-size:13px;color:#c1cdd1;line-height:1.4;margin:8px 0}
-button,input{font:inherit;border:0;border-radius:10px;padding:12px}
-button{width:100%;margin:4px 0;background:linear-gradient(135deg,#f6d17b,#d98b35);color:#17202a;font-weight:900;cursor:pointer;transition:transform .1s,filter .15s}
-button:active{transform:scale(0.98)}
-button.secondary{background:#243846;color:white;border:1px solid #ffffff35}
-input{width:100%;background:#0c1821;color:#fff;border:1px solid #ffffff35;margin:4px 0;text-align:center}
-#status{font-size:12px;color:#b5c9d1;min-height:16px;margin-top:6px}
-#hud{position:fixed;top:12px;left:12px;right:12px;display:none;justify-content:space-between;gap:8px;pointer-events:none}
-.pill{background:#07121bdc;border:1px solid #ffffff2c;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #000}
-#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;color:#ffffffb0;background:#07121b99;padding:7px 11px;border-radius:9px;display:none;white-space:nowrap}
-#mobile{position:fixed;bottom:18px;left:18px;right:18px;display:none;justify-content:space-between;align-items:end;pointer-events:none;z-index:4}
-#joy{width:125px;height:125px;border:2px solid #ffffff70;border-radius:50%;background:#0a172477;position:relative;pointer-events:auto;touch-action:none}
-#knob{width:48px;height:48px;border-radius:50%;background:#f5c56acc;position:absolute;left:36px;top:36px}
-#shoot{width:86px;height:86px;border-radius:50%;background:#d84c3f;color:white;border:3px solid #ffffffa8;pointer-events:auto}
-#lookArea{display:none;position:fixed;z-index:2;right:0;top:0;width:55%;height:calc(100% - 135px);touch-action:none}
-#rotateTip{display:none;position:fixed;z-index:20;inset:0;background:#071019f2;align-items:center;justify-content:center;text-align:center;padding:25px;font-weight:800;color:#f5c56a}
-#overlay{display:none;position:fixed;inset:0;z-index:8;background:#03080bc9;align-items:center;justify-content:center;text-align:center}
-#overlay .box{background:#10202b;padding:25px;border:1px solid #ffffff30;border-radius:18px;width:min(360px,90%)}
-#settings{display:none;position:fixed;inset:0;z-index:30;background:#03080bdc;align-items:center;justify-content:center;padding:16px}
-#settings .box{width:min(430px,100%);max-height:90vh;overflow:auto;background:#10202b;border:1px solid #e8b95c77;border-radius:18px;padding:22px;box-shadow:0 18px 60px #000b}
-.setting{margin:16px 0;text-align:left}.setting label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:bold;margin-bottom:8px}
-.setting input[type=range]{width:100%;accent-color:#f5c56a;padding:0}
-.toggleline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:bold}
-.toggleline input{width:22px;height:22px;accent-color:#f5c56a}
-.top-btn{display:none;position:fixed;z-index:6;top:62px;width:auto;margin:0;padding:9px 12px;background:#07121bdc;color:#fff;border:1px solid #ffffff55;pointer-events:auto;font-size:12px}
-#settingsBtn{right:12px}
-#viewBtn{right:62px}
-#armoryHudBtn{right:162px;border-color:#f5c56a88;color:#f5c56a}
-#crosshair{display:none;position:fixed;z-index:3;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:var(--cross-color,#ffe7a4);box-shadow:0 0 3px #000}
-#crosshair:before{width:2px;height:100%;left:9px;top:0}
-#crosshair:after{height:2px;width:100%;top:9px;left:0}
-#loadout{display:none;position:fixed;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);gap:6px;align-items:center;justify-content:center;max-width:96vw;flex-wrap:wrap}
-#loadout button{width:auto;min-width:64px;margin:0;padding:8px 10px;border:1px solid #ffffff55;background:#07121be8;color:#fff;font-size:11px}
-#loadout button.active{background:#f5c56a;color:#17202a;border-color:#ffe3a1}
-#loadout button.utility{background:#263b48}
-#flashOverlay{display:none;position:fixed;inset:0;z-index:7;background:#fff;pointer-events:none;opacity:0}
-#weaponInfo{position:fixed;right:12px;bottom:115px;z-index:5;background:#07121bdc;border:1px solid #ffffff35;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:bold;display:none}
-
-/* ARMORY MODAL */
-#armoryModal{display:none;position:fixed;inset:0;z-index:45;background:#040a10ee;backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
-.armory-box{width:min(760px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#122431 0%,#09131b 100%);border:1px solid #f5c56a88;border-radius:20px;padding:22px;box-shadow:0 24px 80px #000d}
-.armory-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff22;padding-bottom:12px;margin-bottom:16px}
-.armory-header h2{margin:0;color:#f5c56a;font-size:20px;letter-spacing:1px}
-.armory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
-.w-card{background:#0c1822;border:2px solid #ffffff1f;border-radius:14px;padding:14px;text-align:left;cursor:pointer;transition:all .2s;position:relative;display:flex;flex-direction:column;justify-content:space-between}
-.w-card:hover{border-color:#f5c56a77;transform:translateY(-2px);background:#10202d}
-.w-card.selected{border-color:#f5c56a;background:linear-gradient(145deg,#1a2f3f,#0d1b26);box-shadow:0 0 20px #f5c56a33}
-.w-badge{position:absolute;top:10px;right:10px;font-size:10px;padding:3px 7px;border-radius:6px;background:#243846;color:#b5c9d1;font-weight:bold}
-.w-card.selected .w-badge{background:#f5c56a;color:#17202a}
-.w-icon{font-size:32px;margin-bottom:6px}
-.w-title{font-size:16px;font-weight:900;color:#fff;margin-bottom:4px}
-.w-desc{font-size:11px;color:#9eb3bc;margin-bottom:12px;line-height:1.4;min-height:30px}
-.stat-row{margin-bottom:6px}
-.stat-label{display:flex;justify-content:space-between;font-size:10px;color:#cbd8de;margin-bottom:3px;font-weight:bold}
-.stat-bar{width:100%;height:6px;background:#060d13;border-radius:4px;overflow:hidden}
-.stat-fill{height:100%;background:linear-gradient(90deg,#d98b35,#f5c56a);border-radius:4px}
-
-@media(hover:none){#loadout{bottom:145px;left:50%;width:96vw}#loadout button{padding:8px 9px;min-width:58px}#weaponInfo{bottom:230px}}
-@media(hover:none){#mobile{display:flex}#lookArea{display:block}#hint{bottom:150px}}
-@media(hover:none) and (orientation:portrait){#rotateTip{display:flex}}
-</style>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mustafapasha | Arena 3D</title>
+    <meta name="theme-color" content="#090d16">
+    <style>
+        *{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+        #game{position:fixed;inset:0}canvas{display:block;width:100%!important;height:100%!important}
+        #intro{position:fixed;inset:0;background:linear-gradient(135deg,#0d1424,#05070c);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px;overflow-y:auto}
+        .introbox{width:min(440px,100%);background:#131c31;border:1px solid #233554;border-radius:16px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+        .logo{font-size:26px;font-weight:900;color:#38bdf8;margin-bottom:4px;letter-spacing:1px}
+        .sub{font-size:11px;letter-spacing:3px;color:#94a3b8;margin-bottom:16px;text-transform:uppercase}
+        .section-title{font-size:13px;color:#38bdf8;margin:12px 0 6px;text-align:left;font-weight:700}
+        .introbox input{width:100%;background:#090d16;border:1px solid #334155;border-radius:8px;padding:10px;color:#fff;font-size:15px;margin-bottom:8px;text-align:center;outline:none}
+        .introbox input:focus{border-color:#38bdf8}
+        .row-group{display:flex;gap:8px;margin-bottom:8px}
+        .introbox button{width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:10px}
+        .introbox button:active{background:#0369a1}
+        .room-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:8px;border-radius:6px;font-size:13px;flex:1;cursor:pointer;font-weight:600}
+        .room-btn.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+        #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
+        .pill{background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.1);padding:6px 14px;border-radius:20px;font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+        #armory{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;background:rgba(15,23,42,0.85);padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(4px)}
+        .wep-btn{background:#1e293b;color:#94a3b8;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+        .wep-btn.active{background:#0284c7;color:#fff}
+        #mobile{position:fixed;inset:0;pointer-events:none;z-index:5}
+        #joy{position:absolute;bottom:24px;left:24px;width:120px;height:120px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.15);border-radius:50%;pointer-events:auto;touch-action:none}
+        #knob{position:absolute;top:36px;left:36px;width:48px;height:48px;background:rgba(56,189,248,0.6);border-radius:50%;pointer-events:none}
+        #fire{position:absolute;bottom:24px;right:24px;width:76px;height:76px;background:rgba(239,68,68,0.8);border:2px solid rgba(255,255,255,0.3);border-radius:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 4px 20px rgba(239,68,68,0.4)}
+        #fire:active{transform:scale(0.92)}
+    </style>
 </head>
 <body>
-<div id="game"></div>
+    <div id="intro">
+        <div class="introbox">
+            <div class="logo">MUSTAFAPASHA ARENA</div>
+            <div class="sub">Humanoid Edition & Rooms</div>
+            
+            <div class="section-title">Karakter Adı</div>
+            <input type="text" id="pname" placeholder="İsmini gir..." value="Mustafa" maxlength="12">
+            
+            <div class="section-title">Oda Seç / Kur</div>
+            <div class="row-group">
+                <button class="room-btn active" id="r1" onclick="setRoom('Oda-1')">Oda 1 (Botlar)</button>
+                <button class="room-btn" id="r2" onclick="setRoom('Oda-2')">Oda 2 (Özel)</button>
+            </div>
+            <input type="text" id="roomcode" placeholder="Özel Oda Kodu (Opsiyonel)" maxlength="8">
 
-<!-- ANA MENÜ & PUBG TARZI ÖZELLİKLER -->
-<div id="intro"><div class="introbox">
-<div class="logo">MUSTAFAPASHA</div><div class="sub">BATTLE ARENA • 1v1</div>
-<input id="playerName" maxlength="14" placeholder="Karakter İsmi (Ör: MustiPro)" value="Mustafapasha">
-<button id="bot">🤖 BOTLARA KARŞI OYNA</button>
-<button class="secondary" id="openArmoryIntro">🎒 SİLAH & EKİPMAN SEÇ</button>
-<input id="room" maxlength="12" placeholder="Oda Kodu (Ör: MUSTI59)">
-<button id="host">🌐 ONLINE ODA OLUŞTUR</button>
-<button class="secondary" id="join">🔗 ODAYA KATIL</button>
-<button class="secondary" id="crateMenuBtn">🎁 KASA & ENVANTER</button>
-<div id="status">Bilgisayarda WASD + fare • B tuşu: Silah Menüsü</div>
-</div></div>
-
-<!-- OYUN İÇİ HUD -->
-<div id="hud"><div class="pill" id="hp">❤️ 100</div><div class="pill" id="round">MUSTAFAPASHA ARENA</div><div class="pill" id="score">0 : 0</div></div>
-<button id="armoryHudBtn" class="top-btn">🎒 SİLAHLAR</button>
-<button id="viewBtn" class="top-btn">👁️ 1. ŞAHIS</button>
-<button id="settingsBtn" class="top-btn">⚙️</button>
-
-<div id="crosshair"></div>
-<div id="flashOverlay"></div>
-<div id="weaponInfo">M4 • 30</div>
-<div id="loadout">
-  <button data-weapon="m4" class="active">M4</button>
-  <button data-weapon="akm">AKM</button>
-  <button data-weapon="knife">BIÇAK</button>
-  <button data-weapon="pan">TAVA</button>
-  <button data-weapon="grenade" class="utility">EL BOMBASI</button>
-  <button data-weapon="flash" class="utility">FLASH</button>
-</div>
-<div id="hint">WASD: Hareket • Fare/Sağ Ekran: Nişan Al • B: Silahlar</div>
-<div id="lookArea" aria-label="Kamerayı döndürmek için sürükle"></div>
-<div id="rotateTip">📱<br><br>MUSTAFAPASHA ARENA<br><br>Oyunu oynamak için telefonunu yatay çevir</div>
-<div id="mobile"><div id="joy"><div id="knob"></div></div><button id="shoot">ATEŞ</button></div>
-
-<!-- ARMORY MODAL -->
-<div id="armoryModal">
-  <div class="armory-box">
-    <div class="armory-header">
-      <h2>🎒 SİLAH & EKİPMAN SEÇİMİ</h2>
-      <span id="armorySkinTag" style="font-size:12px;color:#b5c9d1">Kaplama: Standart</span>
+            <button onclick="startGame()">OYUNA BAŞLA</button>
+        </div>
     </div>
-    <div class="armory-grid" id="armoryGrid"></div>
-    <button id="closeArmoryBtn">SEÇİMİ ONAYLA VE DÖN</button>
-  </div>
-</div>
 
-<!-- KASA & ENVANTER -->
-<div id="cratePanel" style="display:none;position:fixed;inset:0;z-index:40;background:#03080bee;align-items:center;justify-content:center;padding:16px">
-  <div class="box" style="width:min(430px,100%);max-height:90vh;overflow:auto;background:#10202b;border:1px solid #e8b95c77;border-radius:18px;padding:22px">
-    <h2 style="color:#f5c56a">🎁 KASA & ENVANTER</h2>
-    <p id="coinText">Jeton: 100</p>
-    <p style="color:#b9c8ce;font-size:13px">Kasalar oyun içi jetonla açılır. İçinden yalnızca kozmetik kaplamalar çıkar.</p>
-    <button id="openCrateBtn">KASA AÇ • 100 JETON</button>
-    <p id="crateResult" style="min-height:20px;color:#f5c56a;font-weight:bold"></p>
-    <h3>Kaplamalarım</h3>
-    <div id="skinList" style="text-align:left"></div>
-    <button class="secondary" id="closeCrateBtn">KAPAT</button>
-  </div>
-</div>
+    <div id="hud" style="display:none;">
+        <div class="pill" id="hp">Can: 100</div>
+        <div class="pill" id="score">Skor: 0 | Oda: Oda-1</div>
+    </div>
 
-<!-- AYARLAR -->
-<div id="settings"><div class="box"><h2 style="color:#f5c56a;margin-top:0">⚙️ OYUN AYARLARI</h2>
-<div class="setting"><label for="sens">Kamera / bakış hassasiyeti <span id="sensVal">1.0x</span></label><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
-<div class="setting"><label for="aimSens">Nişan hassasiyeti <span id="aimSensVal">1.0x</span></label><input id="aimSens" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
-<div class="setting"><div class="toggleline"><label for="aimAssist">Nişan yardımı</label><input id="aimAssist" type="checkbox"></div><small style="color:#aebdc4">Açıkken ateş ederken rakibe doğru hafifçe yönelir.</small></div>
-<div class="setting"><label for="crossSize">Nişangâh boyutu <span id="crossVal">20 px</span></label><input id="crossSize" type="range" min="10" max="36" step="2" value="20"></div>
-<div class="setting"><label for="crossColor">Nişangâh rengi</label><select id="crossColor" style="width:100%;padding:10px;border-radius:9px;background:#0c1821;color:white;border:1px solid #ffffff35"><option value="#ffe7a4">Altın</option><option value="#ffffff">Beyaz</option><option value="#69ff9b">Yeşil</option><option value="#ff6969">Kırmızı</option></select></div>
-<button id="closeSettings">KAYDET VE KAPAT</button></div></div>
+    <div id="armory" style="display:none;">
+        <button class="wep-btn active" onclick="setWep(0)">M4</button>
+        <button class="wep-btn" onclick="setWep(1)">AKM</button>
+        <button class="wep-btn" onclick="setWep(2)">AWP</button>
+    </div>
 
-<!-- MAÇ SONU -->
-<div id="overlay"><div class="box"><h2 id="result">MAÇ BİTTİ</h2><p id="resultText"></p><button id="again">TEKRAR OYNA</button><button class="secondary" id="menuBtn">ANA MENÜ</button></div></div>
+    <div id="mobile" style="display:none;">
+        <div id="joy"><div id="knob"></div></div>
+        <div id="fire">ATEŞ</div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script>
-(()=>{
-const root=document.getElementById('game'), intro=document.getElementById('intro'), hud=document.getElementById('hud'), hint=document.getElementById('hint');
-if(!window.THREE){document.getElementById('status').textContent='3D motoru yüklenemedi. Sayfayı yenile.';return}
+    <div id="game"></div>
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8cb3d9);scene.fog=new THREE.Fog(0x8cb3d9,35,110);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer;
+        let player, bots = [], bullets = [];
+        let moveX = 0, moveY = 0, rotX = 0, rotY = 0;
+        let isPlaying = false, hp = 100, score = 0;
+        let currentWep = 0, selectedRoom = 'Oda-1';
+        const weps = [
+            {name:'M4', dmg:25, rate:150, spread:0.04},
+            {name:'AKM', dmg:40, rate:250, spread:0.06},
+            {name:'AWP', dmg:95, rate:800, spread:0.005}
+        ];
+        let lastShot = 0;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x445544,1.8));
-const sun=new THREE.DirectionalLight(0xfff2cc,2.2);sun.position.set(-30,50,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-50;sun.shadow.camera.right=50;sun.shadow.camera.top=50;sun.shadow.camera.bottom=-50;scene.add(sun);
-
-const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),mat(0x597042));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(100,50,0x738c5b,0x61784b);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.15;scene.add(grid);
-
-const obstacles=[];
-function box(x,y,z,sx,sy,sz,color,collide=true){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,r:Math.max(sx,sz)*.65});return m}
-function cylinder(x,y,z,r,h,color){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat(color));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-function tree(x,z){cylinder(x,.95,z,.22,1.9,0x4d3826);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,7),mat(0x2d4d34));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);obstacles.push({x,z,r:.9})}
-function crate(x,z){box(x,.65,z,1.4,1.3,1.4,0x735232);box(x,.66,z,1.48,.12,.16,0xb38a4e,false)}
-
-box(0,2,-50,104,4,2,0x3d4952,false);box(0,2,50,104,4,2,0x3d4952,false);box(-50,2,0,2,4,100,0x3d4952,false);box(50,2,0,2,4,100,0x3d4952,false);
-for(let i=0;i<24;i++){let x=(Math.random()-.5)*80,z=(Math.random()-.5)*80;if(Math.abs(x)<9&&Math.abs(z)<9)continue;if(i%3===0)tree(x,z);else if(i%3===1)crate(x,z);else box(x,.9,z,3.5,1.8,1.2,0x5c6660)}
-
-function makeFighter(color,accent, nameText="OYUNCU"){
-  let g=new THREE.Group();
-  let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.72,5,8),mat(color));body.position.y=1.15;body.castShadow=true;g.add(body);
-  let head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xc79a75));head.position.y=1.92;head.castShadow=true;g.add(head);
-  let vest=new THREE.Mesh(new THREE.BoxGeometry(.92,.72,.58),mat(accent));vest.position.y=1.22;vest.castShadow=true;g.add(vest);
-  let weapon=new THREE.Group();weapon.position.set(.48,1.48,-.52);g.add(weapon);
-  let receiver=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.72),mat(0x20252a,.45));weapon.add(receiver);
-  let barrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,8),mat(0x111820,.5));barrel.rotation.x=Math.PI/2;barrel.position.z=-.58;weapon.add(barrel);
-  let stock=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.38),mat(0x554b3e));stock.position.z=.48;weapon.add(stock);
-  let magazine=new THREE.Mesh(new THREE.BoxGeometry(.14,.32,.2),mat(0x171c20));magazine.position.set(0,-.22,-.04);weapon.add(magazine);
-  let legs=new THREE.Mesh(new THREE.BoxGeometry(.68,.55,.42),mat(0x29343b));legs.position.y=.38;g.add(legs);
-  
-  let bar=new THREE.Group();
-  let bg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.13),mat(0x171b1d));bg.position.y=2.55;bar.add(bg);
-  let fill=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.09),mat(0x51d17c));fill.position.set(0,2.55,.01);bar.add(fill);
-  g.add(bar);
-
-  scene.add(g);
-  g.userData={fill,weapon,weaponParts:{receiver,barrel,stock,magazine}};
-  return g;
-}
-
-let inventory=JSON.parse(localStorage.getItem('mpInventory')||'["default"]');
-let equippedSkin=localStorage.getItem('mpSkin')||'default';
-let wallet=parseInt(localStorage.getItem('mpCoins')||'100');
-let playerName="Mustafapasha";
-
-function setWeaponModel(f,type){
-  if(!f?.userData.weaponParts)return;
-  const p=f.userData.weaponParts;
-  const skinTint=({gold:0xd9a441,crimson:0xb83b43,arctic:0x78cce8,shadow:0x515a64})[equippedSkin];
-  const gun=skinTint||(type==='akm'?0x76513a:0x20252a);
-  p.receiver.material.color.set(gun);
-  p.stock.material.color.set(type==='akm'?0x76513a:0x554b3e);
-  p.magazine.scale.y=type==='akm'?1.25:1;
-  p.magazine.position.y=type==='akm' ? -.25 : -.22;
-  p.barrel.scale.y=type==='akm'?1.08:1;
-  f.userData.weapon.visible=type==='m4'||type==='akm';
-}
-
-let me,foe,bullets=[],projectiles=[],effects=[],keys={},mouseDown=false,mouseX=innerWidth/2,mouseY=innerHeight/2,joy={x:0,y:0,fire:false},mode='bot',running=false,paused=false,score=[0,0],last=performance.now(),peer=null,conn=null,remote=null,shotCooldown=0,cameraPitch=0,settings={look:1,aim:1,assist:false,cross:20,color:'#ffe7a4'};
-
-const weaponCatalog = [
-  { id:'m4', icon:'🔫', name:'M416 TAARRUZ', category:'Otomatik Tüfek', desc:'Düşük geri tepme, yüksek atış hızı ile orta mesafede çok dengeli.', dmg:22, rate:.13, speed:43, stats:{ Hasar: 55, Hız: 90, Menzil: 85 } },
-  { id:'akm', icon:'🔥', name:'AKM AĞIR TÜFEK', category:'Ağır Taarruz', desc:'Yüksek mermi hasarı verir ancak seri atışta hafif sapma yapar.', dmg:30, rate:.23, speed:38, stats:{ Hasar: 82, Hız: 60, Menzil: 75 } },
-  { id:'knife', icon:'🗡️', name:'KOMANDO BIÇAĞI', category:'Yakın Dövüş', desc:'Çok hızlı savrulur, yakın temasta rakibe kritik hasar verir.', dmg:45, rate:.62, speed:0, stats:{ Hasar: 95, Hız: 80, Menzil: 20 } },
-  { id:'pan', icon:'🍳', name:'EFSANEVİ TAVA', category:'Yakın Dövüş', desc:'Ağır darbe indirir ve arenanın en ikonik yakın dövüş ekipmanıdır.', dmg:38, rate:.78, speed:0, stats:{ Hasar: 85, Hız: 65, Menzil: 18 } },
-  { id:'grenade', icon:'💣', name:'PARÇA TESİRLİ BOMBA', category:'Fırlatılabilir', desc:'Geniş alanda yüksek patlama hasarı verir. (Maç başı 2 adet)', dmg:65, rate:1.0, speed:12, stats:{ Hasar: 100, Hız: 40, Menzil: 65 } },
-  { id:'flash', icon:'⚡', name:'FLAŞ BOMBASI', category:'Taktiksel', desc:'Rakibin görüşünü kör eder ve botları kısa süreli sersemletir. (2 adet)', dmg:0, rate:1.0, speed:12, stats:{ Hasar: 10, Hız: 50, Menzil: 70 } }
-];
-
-const weaponStats={
-  m4:{name:'M4',damage:22,rate:.13,speed:43,ammo:30},
-  akm:{name:'AKM',damage:30,rate:.23,speed:38,ammo:30},
-  knife:{name:'BIÇAK',damage:45,rate:.62,ammo:'∞'},
-  pan:{name:'TAVA',damage:38,rate:.78,ammo:'∞'}
-};
-
-let selectedWeapon='m4',grenades=2,flashes=2,utilityCooldown=0,meleeCooldown=0,flashTimer=0,botStun=0,firstPerson=false,viewGun=null;
-
-function renderArmory(){
-  const gridEl = document.getElementById('armoryGrid');
-  const skinNames = {default:'Standart Siyah',gold:'Altın Kaplama',crimson:'Kızıl Kan',arctic:'Arktik Buz',shadow:'Gölge Kamuflaj'};
-  document.getElementById('armorySkinTag').textContent = 'Aktif Kaplama: ' + (skinNames[equippedSkin] || 'Standart');
-  gridEl.innerHTML = '';
-
-  weaponCatalog.forEach(w => {
-    const isSelected = selectedWeapon === w.id;
-    let extraCount = '';
-    if(w.id === 'grenade') extraCount = ` (${grenades} Adet)`;
-    if(w.id === 'flash') extraCount = ` (${flashes} Adet)`;
-
-    const card = document.createElement('div');
-    card.className = 'w-card' + (isSelected ? ' selected' : '');
-    
-    let statsHTML = '';
-    for(const [k, v] of Object.entries(w.stats)){
-      statsHTML += `
-        <div class="stat-row">
-          <div class="stat-label"><span>${k}</span><span>${v}%</span></div>
-          <div class="stat-bar"><div class="stat-fill" style="width:${v}%"></div></div>
-        </div>`;
-    }
-
-    card.innerHTML = `
-      <div>
-        <span class="w-badge">${isSelected ? '✓ KUŞANILDI' : w.category}</span>
-        <div class="w-icon">${w.icon}</div>
-        <div class="w-title">${w.name}${extraCount}</div>
-        <div class="w-desc">${w.desc}</div>
-      </div>
-      <div>${statsHTML}</div>
-    `;
-
-    card.onclick = () => {
-      setSelectedWeapon(w.id);
-      renderArmory();
-    };
-    gridEl.appendChild(card);
-  });
-}
-
-function openArmory(){
-  renderArmory();
-  document.getElementById('armoryModal').style.display = 'flex';
-  if(running){ paused = true; document.exitPointerLock?.(); }
-}
-
-function closeArmory(){
-  document.getElementById('armoryModal').style.display = 'none';
-  if(running){
-    paused = false;
-    last = performance.now();
-    if(renderer.domElement.requestPointerLock && matchMedia('(hover:hover)').matches){
-      renderer.domElement.requestPointerLock();
-    }
-  }
-}
-
-function makeBullet(pos,dir,owner,type='m4'){
-  let mesh=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:owner===0?0xffe2a1:0xff685b}));
-  mesh.position.copy(pos);scene.add(mesh);
-  const stats=weaponStats[type]||weaponStats.m4;
-  bullets.push({mesh,vel:dir.clone().multiplyScalar(stats.speed||38),owner,life:1.7,damage:owner===0?stats.damage:24})
-}
-
-function setSelectedWeapon(type){
-  if(!['m4','akm','knife','pan','grenade','flash'].includes(type))return;
-  selectedWeapon=type;
-  document.querySelectorAll('#loadout button').forEach(b=>b.classList.toggle('active',b.dataset.weapon===type));
-  if(me) setWeaponModel(me,type);
-  updateWeaponInfo();
-}
-
-function updateWeaponInfo(){
-  const names={m4:'M4',akm:'AKM',knife:'BIÇAK',pan:'TAVA',grenade:'EL BOMBASI',flash:'FLASH'};
-  document.getElementById('weaponInfo').textContent=names[selectedWeapon]+'  •  El bombası: '+grenades+'  •  Flash: '+flashes
-}
-
-function throwUtility(type){
-  if(utilityCooldown>0)return;
-  let count=type==='grenade'?grenades:flashes;
-  if(count<=0)return;
-  utilityCooldown=1.0;
-  if(type==='grenade')grenades--;else flashes--;
-  updateWeaponInfo();
-  const dir=new THREE.Vector3(Math.sin(me.rotation.y),.16,Math.cos(me.rotation.y)).normalize();
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(type==='flash'?.18:.24,12,10),mat(type==='flash'?0xddeeff:0x344b38));
-  mesh.position.copy(me.position).add(new THREE.Vector3(0,1.5,0)).add(dir.clone().multiplyScalar(1));
-  scene.add(mesh);
-  const start=mesh.position.clone(),vel=dir.multiplyScalar(12);vel.y=5.2;
-  projectiles.push({mesh,vel,start,life:1.15,type,owner:0});
-}
-
-function detonate(item){
-  scene.remove(item.mesh);
-  const target=foe.position.clone().add(new THREE.Vector3(0,1,0)),distance=item.mesh.position.distanceTo(target);
-  if(item.type==='grenade'){
-    const radius=8;
-    if(distance<radius){
-      const damage=Math.round(65*(1-distance/radius));
-      setHP(foe,Math.max(0,(foe.userData.hp||100)-damage));
-      if((foe.userData.hp||0)<=0)hitRound(0)
-    }
-    const pulse=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffa34a,transparent:true,opacity:.45}));
-    pulse.position.copy(item.mesh.position);scene.add(pulse);effects.push({mesh:pulse,life:.35})
-  }else{
-    const d=me.position.distanceTo(item.mesh.position);
-    if(d<14)flashTimer=Math.max(flashTimer,1.1);
-    if(distance<14)botStun=1.4;
-    const pulse=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
-    pulse.position.copy(item.mesh.position);scene.add(pulse);effects.push({mesh:pulse,life:.25})
-  }
-}
-
-function meleeAttack(type){
-  if(meleeCooldown>0)return;
-  meleeCooldown=type==='knife'?.62:.82;
-  const dist=me.position.distanceTo(foe.position);
-  const reach=type==='knife'?2.7:2.4;
-  if(dist<=reach){
-    const desired=Math.atan2(foe.position.x-me.position.x,foe.position.z-me.position.z);
-    const delta=Math.abs(Math.atan2(Math.sin(desired-me.rotation.y),Math.cos(desired-me.rotation.y)));
-    if(delta<.9){
-      const damage=weaponStats[type].damage;
-      setHP(foe,Math.max(0,(foe.userData.hp||100)-damage));
-      if((foe.userData.hp||0)<=0)hitRound(0)
-    }
-  }
-}
-
-function setHP(f,h){
-  f.userData.hp=h;
-  f.userData.fill.scale.x=Math.max(0,h/100);
-  f.userData.fill.position.x=-(1.45*(1-h/100))/2;
-  f.userData.fill.material.color.set(h>35?0x51d17c:0xe34c43)
-}
-
-function buildViewGun(){
-  if(viewGun)camera.remove(viewGun);
-  viewGun=new THREE.Group();
-  const skinTint=({gold:0xd9a441,crimson:0xb83b43,arctic:0x78cce8,shadow:0x515a64})[equippedSkin];
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.62),mat(skinTint||0x252a2e));body.position.set(.34,-.28,-.62);viewGun.add(body);
-  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.48,8),mat(0x111820));barrel.rotation.x=Math.PI/2;barrel.position.set(.34,-.25,-1.12);viewGun.add(barrel);
-  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.14),mat(0x30363a));grip.position.set(.34,-.45,-.48);viewGun.add(grip);
-  camera.add(viewGun);viewGun.visible=firstPerson;
-}
-
-function spawn(){
-  if(me) scene.remove(me);
-  if(foe) scene.remove(foe);
-  me=makeFighter(0x3d91b9,0x254b66, playerName);me.position.set(-10,0,0);
-  foe=makeFighter(0xb34d43,0x71352e, "RAKİP");foe.position.set(10,0,0);
-  me.rotation.y=0;foe.rotation.y=Math.PI;
-  setHP(me,100);setHP(foe,100);
-  bullets.forEach(b=>scene.remove(b.mesh));bullets=[];
-  projectiles.forEach(b=>scene.remove(b.mesh));projectiles=[];
-  effects.forEach(e=>scene.remove(e.mesh));effects=[];
-  grenades=2;flashes=2;utilityCooldown=0;meleeCooldown=0;
-  setSelectedWeapon(selectedWeapon);
-  setWeaponModel(foe,'akm');
-  camera.position.set(0,7,11);
-  me.visible=!firstPerson;
-  buildViewGun();
-}
-
-function showTopBtns(show){
-  const disp = show ? 'block' : 'none';
-  document.getElementById('settingsBtn').style.display=disp;
-  document.getElementById('viewBtn').style.display=disp;
-  document.getElementById('armoryHudBtn').style.display=disp;
-}
-
-function begin(m){
-  const inputName = document.getElementById('playerName').value.trim();
-  if(inputName) playerName = inputName;
-
-  mode=m;score=[0,0];document.getElementById('score').textContent='0 : 0';
-  spawn();running=true;paused=false;
-  showTopBtns(true);
-  if(screen.orientation&&screen.orientation.lock){screen.orientation.lock("landscape").catch(()=>{});}
-  intro.style.display='none';hud.style.display='flex';hint.style.display='block';
-  document.getElementById('crosshair').style.display='block';
-  document.getElementById('loadout').style.display='flex';
-  document.getElementById('weaponInfo').style.display='block';
-  document.getElementById('overlay').style.display='none';
-  document.getElementById('round').textContent=m==='bot'?(playerName+' vs BOT'):'ONLINE 1v1';
-  last=performance.now();
-  if(renderer.domElement.requestPointerLock&&matchMedia('(hover:hover)').matches)renderer.domElement.requestPointerLock();
-  requestAnimationFrame(loop);
-}
-
-function collides(x,z){return obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+0.75)}
-function moveF(f,dx,dz,dt){let l=Math.hypot(dx,dz);if(l<.001)return;dx/=l;dz/=l;let speed=8.5;let nx=f.position.x+dx*speed*dt,nz=f.position.z+dz*speed*dt;if(!collides(nx,f.position.z))f.position.x=THREE.MathUtils.clamp(nx,-45,45);if(!collides(f.position.x,nz))f.position.z=THREE.MathUtils.clamp(nz,-45,45)}
-function aimAt(f,target){let dx=target.x-f.position.x,dz=target.z-f.position.z;f.rotation.y=Math.atan2(dx,dz)}
-
-function shoot(owner){
-  const type=owner===0?selectedWeapon:(remote?.weapon||'akm');
-  if(type==='knife'||type==='pan'){if(owner===0)meleeAttack(type);return}
-  if(type==='grenade'||type==='flash'){if(owner===0)throwUtility(type);return}
-  if(shotCooldown>0)return;
-  const stats=weaponStats[type]||weaponStats.m4;
-  shotCooldown=stats.rate;
-  let f=owner===0?me:foe;
-  let dir=new THREE.Vector3(Math.sin(f.rotation.y),.02,Math.cos(f.rotation.y)).normalize();
-  if(type==='akm')dir.x+=(Math.random()-.5)*.035,dir.z+=(Math.random()-.5)*.035;
-  let pos=f.position.clone().add(new THREE.Vector3(0,1.48,0)).add(dir.clone().multiplyScalar(1.1));
-  makeBullet(pos,dir,owner,type);
-}
-
-function hitRound(winner){
-  score[winner]++;document.getElementById('score').textContent=score[0]+' : '+score[1];
-  if(score[0]>=3||score[1]>=3){
-    if(score[0]>score[1]){wallet+=50;localStorage.setItem('mpCoins',wallet)}
-    running=false;document.exitPointerLock?.();
-    showTopBtns(false);
-    document.getElementById('crosshair').style.display='none';
-    document.getElementById('loadout').style.display='none';
-    document.getElementById('weaponInfo').style.display='none';
-    document.getElementById('result').textContent=score[0]>score[1]?(playerName.toUpperCase()+' KAZANDI!'):'RAKİP KAZANDI!';
-    document.getElementById('resultText').textContent='Skor: '+score[0]+' - '+score[1];
-    document.getElementById('overlay').style.display='flex';
-  }else{
-    me.position.set(-10,0,0);foe.position.set(10,0,0);
-    setHP(me,100);setHP(foe,100);
-    bullets.forEach(b=>scene.remove(b.mesh));bullets=[];
-  }
-}
-
-function update(dt){
-  if(paused && mode==='bot') return;
-  shotCooldown=Math.max(0,shotCooldown-dt);
-  let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
-  let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-  let angle=me.rotation.y;
-  let dx=side*Math.cos(angle)+forward*Math.sin(angle),dz=-side*Math.sin(angle)+forward*Math.cos(angle);
-  if(!paused) moveF(me,dx,dz,dt);
-
-  if(!paused){
-    if(document.pointerLockElement===renderer.domElement){
-      let ray=new THREE.Vector3((mouseX/innerWidth)*2-1,-(mouseY/innerHeight)*2+1,.5).unproject(camera);
-      let dir=ray.sub(camera.position).normalize();
-      let t=-camera.position.y/dir.y;
-      let point=camera.position.clone().add(dir.multiplyScalar(t));
-      aimAt(me,point);
-    }else if(mode==='bot')aimAt(me,foe.position);
-
-    if(mouseDown||keys[' ']||joy.fire){
-      if(settings.assist){
-        let target=mode==='bot'?foe:remote?{position:new THREE.Vector3(remote.x,0,remote.z)}:null;
-        if(target){
-          let desired=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);
-          let delta=Math.atan2(Math.sin(desired-me.rotation.y),Math.cos(desired-me.rotation.y));
-          if(Math.abs(delta)<.48)me.rotation.y+=delta*.12*settings.aim;
+        function setRoom(room) {
+            selectedRoom = room;
+            document.getElementById('r1').classList.toggle('active', room === 'Oda-1');
+            document.getElementById('r2').classList.toggle('active', room === 'Oda-2');
         }
-      }
-      shoot(0);
-    }
-  }
 
-  if(mode==='bot'){
-    let dist=me.position.distanceTo(foe.position);aimAt(foe,me.position);
-    let vx=me.position.x-foe.position.x,vz=me.position.z-foe.position.z;
-    if(dist>12)moveF(foe,vx,vz,dt);else if(dist<7)moveF(foe,-vx,-vz,dt);else moveF(foe,-vz*.45,vx*.45,dt);
-    if(botStun<=0&&dist<34&&Math.random()<dt*2.5)shoot(1);
-  }else if(remote){
-    foe.position.set(remote.x,0,remote.z);foe.rotation.y=remote.rot;
-    if(remote.fire&&Math.random()<.35)shoot(1);
-  }
+        function startGame() {
+            const name = document.getElementById('pname').value.trim() || "Mustafa";
+            const customRoom = document.getElementById('roomcode').value.trim();
+            let roomName = customRoom ? `Özel: ${customRoom}` : selectedRoom;
 
-  for(let b of bullets){
-    b.mesh.position.addScaledVector(b.vel,dt);b.life-=dt;
-    let target=b.owner===0?foe:me;
-    if(b.mesh.position.distanceTo(target.position.clone().add(new THREE.Vector3(0,1,0)))<.9){
-      b.life=0;let hp=Math.max(0,(target.userData.hp||100)-(b.damage||25));setHP(target,hp);if(hp<=0)hitRound(b.owner)
-    }
-    if(Math.abs(b.mesh.position.x)>50||Math.abs(b.mesh.position.z)>50)b.life=0;
-  }
-  for(let item of projectiles){
-    item.vel.y-=9.8*dt;item.mesh.position.addScaledVector(item.vel,dt);item.life-=dt;
-    if(item.life<=0||item.mesh.position.y<.25){detonate(item);item.life=0}
-  }
-  projectiles=projectiles.filter(item=>item.life>0);
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('hud').style.display = 'flex';
+            document.getElementById('armory').style.display = 'flex';
+            document.getElementById('mobile').style.display = 'block';
+            document.getElementById('score').innerText = `Skor: 0 | Oda: ${roomName}`;
 
-  for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life)*5);e.mesh.material.opacity=Math.max(0,e.life*1.8)}
-  effects=effects.filter(e=>{if(e.life<=0){scene.remove(e.mesh);return false}return true});
+            init(name);
+            isPlaying = true;
+            animate();
+        }
 
-  utilityCooldown=Math.max(0,utilityCooldown-dt);meleeCooldown=Math.max(0,meleeCooldown-dt);botStun=Math.max(0,botStun-dt);flashTimer=Math.max(0,flashTimer-dt);
-  const flashEl=document.getElementById('flashOverlay');
-  flashEl.style.display=flashTimer>0?'block':'none';
-  flashEl.style.opacity=flashTimer>0?String(Math.min(.92,flashTimer*1.1)):'0';
+        function setWep(idx) {
+            currentWep = idx;
+            document.querySelectorAll('.wep-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+        }
 
-  bullets=bullets.filter(b=>{if(b.life<=0){scene.remove(b.mesh);return false}return true});
+        function init(name) {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b132b);
+            scene.fog = new THREE.FogExp2(0x0b132b, 0.012);
 
-  if(firstPerson){
-    let eye=me.position.clone().add(new THREE.Vector3(0,1.62,0));
-    let forwardDir=new THREE.Vector3(Math.sin(me.rotation.y),cameraPitch,Math.cos(me.rotation.y)).normalize();
-    camera.position.lerp(eye,.45);camera.lookAt(eye.clone().add(forwardDir.multiplyScalar(12)));
-    if(viewGun)viewGun.visible=true;
-  }else{
-    let camOffset=new THREE.Vector3(-Math.sin(me.rotation.y)*8,5.2+cameraPitch*7,-Math.cos(me.rotation.y)*8);
-    let desired=me.position.clone().add(camOffset);
-    camera.position.lerp(desired,1-Math.pow(.001,dt));
-    camera.lookAt(me.position.clone().add(new THREE.Vector3(0,1.2,0)));
-    if(viewGun)viewGun.visible=false;
-  }
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
 
-  document.getElementById('hp').textContent='❤️ '+Math.ceil(me.userData.hp||100);
-  if(mode==='online'&&conn?.open)conn.send({x:me.position.x,z:me.position.z,rot:me.rotation.y,fire:!!(mouseDown||joy.fire),weapon:selectedWeapon});
-}
+            renderer = new THREE.WebGLRenderer({antialias:true});
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.getElementById('game').appendChild(renderer.domElement);
 
-function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000);last=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-addEventListener('resize',resize);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambient);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(50, 100, 50);
+            scene.add(dirLight);
 
-addEventListener('keydown',e=>{
-  const k = e.key.toLowerCase();
-  keys[k]=true;
-  if(k === 'b'){
-    const modal = document.getElementById('armoryModal');
-    if(modal.style.display === 'flex') closeArmory();
-    else openArmory();
-  }
-  const numMap = {'1':'m4','2':'akm','3':'knife','4':'pan','5':'grenade','6':'flash'};
-  if(numMap[k]) setSelectedWeapon(numMap[k]);
-});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+            // Genişletilmiş Harita
+            const floorGeo = new THREE.PlaneGeometry(300, 300);
+            const floorMat = new THREE.MeshLambertMaterial({color: 0x1e293b});
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
 
-renderer.domElement.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});
-renderer.domElement.addEventListener('mousedown',()=>{if(!paused)mouseDown=true});
-addEventListener('mouseup',()=>mouseDown=false);
-renderer.domElement.addEventListener('click',()=>{if(!paused&&matchMedia('(hover:hover)').matches&&running&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(!paused&&document.pointerLockElement===renderer.domElement){me.rotation.y-=e.movementX*.0025*settings.look*settings.aim}});
+            // Harita Engelleri ve Siperler
+            const boxMats = [
+                new THREE.MeshLambertMaterial({color: 0x334155}),
+                new THREE.MeshLambertMaterial({color: 0x475569}),
+                new THREE.MeshLambertMaterial({color: 0x1e3a8a})
+            ];
+            for(let i=0; i<40; i++) {
+                const w = 5 + Math.random() * 8;
+                const h = 5 + Math.random() * 10;
+                const d = 5 + Math.random() * 8;
+                const boxGeo = new THREE.BoxGeometry(w, h, d);
+                const box = new THREE.Mesh(boxGeo, boxMats[Math.floor(Math.random()*boxMats.length)]);
+                box.position.set((Math.random()-0.5)*240, h/2, (Math.random()-0.5)*240);
+                scene.add(box);
+            }
 
-// MOBİL SAĞ EKRAN DÖNDÜRME DÜZELTMESİ
-const lookArea=document.getElementById('lookArea');let lookPointer=null,lastLookX=0,lastLookY=0;
-lookArea.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;lookArea.setPointerCapture(e.pointerId)});
-lookArea.addEventListener('pointermove',e=>{
-  if(e.pointerId===lookPointer){
-    let dx=e.clientX-lastLookX, dy=e.clientY-lastLookY;
-    lastLookX=e.clientX; lastLookY=e.clientY;
-    me.rotation.y -= dx * 0.006 * settings.look;
-    cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.004 * settings.look, -0.6, 0.8);
-  }
-});
-lookArea.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
+            // Oyuncu
+            player = {
+                x: 0, z: 0,
+                rotY: 0,
+                mesh: createHumanoidMesh(0x38bdf8)
+            };
+            scene.add(player.mesh);
+            respawnPlayer();
 
-const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let joyPointer=null;
-joyEl.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyEl.setPointerCapture(e.pointerId)});
-joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){let rect=joyEl.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),r=50;if(d>r){dx*=r/d;dy*=r/d}knob.style.left=(36+dx)+'px';knob.style.top=(36+dy)+'px';joy.x=dx/r;joy.y=-dy/r}});
-joyEl.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer){joyPointer=null;knob.style.left='36px';knob.style.top='36px';joy.x=0;joy.y=0}});
+            // 6 Adet İnsan Gibi Bot Üret
+            for(let i=0; i<6; i++) {
+                spawnBot();
+            }
 
-document.getElementById('shoot').addEventListener('pointerdown',()=>joy.fire=true);
-document.getElementById('shoot').addEventListener('pointerup',()=>joy.fire=false);
-document.getElementById('bot').addEventListener('click',()=>begin('bot'));
-document.getElementById('again').addEventListener('click',()=>begin(mode));
+            setupControls();
+            window.addEventListener('resize', onWindowResize);
+        }
 
-document.getElementById('openArmoryIntro').addEventListener('click', openArmory);
-document.getElementById('armoryHudBtn').addEventListener('click', openArmory);
-document.getElementById('closeArmoryBtn').addEventListener('click', closeArmory);
+        // İnsan benzeri karakter modeli (Gövde, Baş, Kollar, Bacaklar)
+        function createHumanoidMesh(colorHex) {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshLambertMaterial({color: colorHex});
+            const skinMat = new THREE.MeshLambertMaterial({color: 0xf1f5f9});
+            const pantMat = new THREE.MeshLambertMaterial({color: 0x0f172a});
 
-document.getElementById('menuBtn').addEventListener('click',()=>{
-  running=false;paused=false;
-  document.getElementById('overlay').style.display='none';
-  intro.style.display='flex';hud.style.display='none';hint.style.display='none';
-  showTopBtns(false);
-  document.getElementById('crosshair').style.display='none';
-  document.getElementById('loadout').style.display='none';
-  document.getElementById('weaponInfo').style.display='none';
-});
+            // Gövde
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), mat);
+            torso.position.y = 1.3;
+            group.add(torso);
 
-document.getElementById('settingsBtn').addEventListener('click',()=>document.getElementById('settings').style.display='flex');
-document.getElementById('closeSettings').addEventListener('click',()=>document.getElementById('settings').style.display='none');
-document.getElementById('viewBtn').addEventListener('click',()=>{firstPerson=!firstPerson;document.getElementById('viewBtn').textContent=firstPerson?'👁️ 3. ŞAHIS':'👁️ 1. ŞAHIS';me.visible=!firstPerson;buildViewGun()});
-document.querySelectorAll('#loadout button').forEach(b=>b.addEventListener('click',()=>setSelectedWeapon(b.dataset.weapon)));
+            // Baş
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat);
+            head.position.y = 2.1;
+            group.add(head);
 
-document.getElementById('sens').addEventListener('input',e=>{settings.look=parseFloat(e.target.value);document.getElementById('sensVal').textContent=settings.look.toFixed(1)+'x'});
-document.getElementById('aimSens').addEventListener('input',e=>{settings.aim=parseFloat(e.target.value);document.getElementById('aimSensVal').textContent=settings.aim.toFixed(1)+'x'});
-document.getElementById('aimAssist').addEventListener('change',e=>settings.assist=e.target.checked);
-document.getElementById('crossSize').addEventListener('input',e=>{settings.cross=parseInt(e.target.value);document.getElementById('crossVal').textContent=settings.cross+' px';let c=document.getElementById('crosshair');c.style.width=settings.cross+'px';c.style.height=settings.cross+'px'});
-document.getElementById('crossColor').addEventListener('change',e=>{document.documentElement.style.setProperty('--cross-color',e.target.value)});
+            // Kollar
+            const armGeo = new THREE.BoxGeometry(0.3, 1.0, 0.3);
+            const leftArm = new THREE.Mesh(armGeo, mat);
+            leftArm.position.set(-0.6, 1.3, 0);
+            group.add(leftArm);
 
-// ONLINE ODA KODU SİSTEMİ
-function setupConn(c){
-  conn=c;
-  conn.on('open',()=>{document.getElementById('status').textContent='Rakip bağlandı! Maç başlıyor...';setTimeout(()=>begin('online'),600)});
-  conn.on('data',d=>{remote=d});
-  conn.on('close',()=>{if(running){alert('Rakip bağlantıyı kesti.');document.getElementById('menuBtn').click()}});
-}
-document.getElementById('host').addEventListener('click',()=>{
-  const code=(document.getElementById('room').value.trim()||'MUSTI'+Math.floor(10+Math.random()*89)).toUpperCase();
-  document.getElementById('room').value=code;
-  document.getElementById('status').textContent='Oda kuruluyor: '+code+'...';
-  if(peer)peer.destroy();
-  peer=new Peer('mp-arena-'+code);
-  peer.on('open',()=>{document.getElementById('status').textContent='Oda hazır! Kod: '+code});
-  peer.on('connection',c=>setupConn(c));
-  peer.on('error',err=>{document.getElementById('status').textContent='Hata: Bu kod dolu veya kullanılıyor.'});
-});
-document.getElementById('join').addEventListener('click',()=>{
-  const code=document.getElementById('room').value.trim().toUpperCase();
-  if(!code){document.getElementById('status').textContent='Lütfen geçerli bir oda kodu yaz.';return}
-  document.getElementById('status').textContent=code+' odasına bağlanılıyor...';
-  if(peer)peer.destroy();
-  peer=new Peer();
-  peer.on('open',()=>{const c=peer.connect('mp-arena-'+code);setupConn(c)});
-  peer.on('error',()=>{document.getElementById('status').textContent='Oda bulunamadı!'});
-});
+            const rightArm = new THREE.Mesh(armGeo, mat);
+            rightArm.position.set(0.6, 1.3, 0);
+            group.add(rightArm);
 
-// KASA & ENVANTER
-function updateCrateUI(){
-  document.getElementById('coinText').textContent='Jeton: '+wallet;
-  let list=document.getElementById('skinList');list.innerHTML='';
-  const skins=[{id:'default',name:'Standart Siyah'},{id:'gold',name:'Altın Kaplama'},{id:'crimson',name:'Kızıl Kan'},{id:'arctic',name:'Arktik Buz'},{id:'shadow',name:'Gölge Kamuflaj'}];
-  skins.forEach(s=>{
-    let div=document.createElement('div');
-    div.style.cssText='display:flex;justify-content:space-between;align-items:center;background:#0c1821;padding:8px 12px;margin:6px 0;border-radius:8px';
-    let has=inventory.includes(s.id);
-    div.innerHTML=`<span>${s.name} ${equippedSkin===s.id?'(Kullanılıyor)':''}</span>`;
-    if(has){
-      if(equippedSkin!==s.id){let btn=document.createElement('button');btn.textContent='Kullan';btn.style.width='auto';btn.style.padding='6px 12px';btn.onclick=()=>{equippedSkin=s.id;localStorage.setItem('mpSkin',equippedSkin);if(me)setWeaponModel(me,selectedWeapon);updateCrateUI()};div.appendChild(btn)}
-    }else{let span=document.createElement('span');span.style.color='#888';span.textContent='Kilitli';div.appendChild(span)}
-    list.appendChild(div);
-  })
-}
-document.getElementById('crateMenuBtn').addEventListener('click',()=>{updateCrateUI();document.getElementById('cratePanel').style.display='flex'});
-document.getElementById('closeCrateBtn').addEventListener('click',()=>document.getElementById('cratePanel').style.display='none');
-document.getElementById('openCrateBtn').addEventListener('click',()=>{
-  if(wallet<100){document.getElementById('crateResult').textContent='Yetersiz Jeton!';return}
-  wallet-=100;localStorage.setItem('mpCoins',wallet);
-  const possible=['gold','crimson','arctic','shadow'];
-  const won=possible[Math.floor(Math.random()*possible.length)];
-  if(!inventory.includes(won))inventory.push(won);
-  localStorage.setItem('mpInventory',JSON.stringify(inventory));
-  document.getElementById('crateResult').textContent='Tebrikler! Çıkan Kaplama: '+won.toUpperCase();
-  updateCrateUI();
-});
-})();
-</script>
+            // Bacaklar
+            const legGeo = new THREE.BoxGeometry(0.35, 1.1, 0.35);
+            const leftLeg = new THREE.Mesh(legGeo, pantMat);
+            leftLeg.position.set(-0.25, 0.55, 0);
+            group.add(leftLeg);
+
+            const rightLeg = new THREE.Mesh(legGeo, pantMat);
+            rightLeg.position.set(0.25, 0.55, 0);
+            group.add(rightLeg);
+
+            return group;
+        }
+
+        function spawnBot() {
+            const bx = (Math.random() - 0.5) * 220;
+            const bz = (Math.random() - 0.5) * 220;
+            const bMesh = createHumanoidMesh(0xef4444);
+            bMesh.position.set(bx, 0, bz);
+            scene.add(bMesh);
+            bots.push({
+                mesh: bMesh,
+                x: bx, z: bz,
+                hp: 100,
+                speed: 0.07 + Math.random()*0.05
+            });
+        }
+
+        function respawnPlayer() {
+            player.x = (Math.random() - 0.5) * 120;
+            player.z = (Math.random() - 0.5) * 120;
+            hp = 100;
+            document.getElementById('hp').innerText = `Can: ${hp}`;
+        }
+
+        function setupControls() {
+            let joy = document.getElementById('joy');
+            let knob = document.getElementById('knob');
+            let joyRect = joy.getBoundingClientRect();
+            let center = {x: 60, y: 60};
+            let touchId = null;
+
+            joy.addEventListener('touchstart', e => {
+                touchId = e.changedTouches[0].identifier;
+                joyRect = joy.getBoundingClientRect();
+            });
+
+            joy.addEventListener('touchmove', e => {
+                for(let t of e.changedTouches) {
+                    if(t.identifier === touchId) {
+                        let dx = t.clientX - joyRect.left - center.x;
+                        let dy = t.clientY - joyRect.top - center.y;
+                        let dist = Math.hypot(dx, dy);
+                        let maxDist = 45;
+                        if(dist > maxDist) {
+                            dx *= maxDist / dist;
+                            dy *= maxDist / dist;
+                        }
+                        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+                        moveX = dx / maxDist;
+                        moveY = dy / maxDist;
+                    }
+                }
+            });
+
+            function endJoy(e) {
+                for(let t of e.changedTouches) {
+                    if(t.identifier === touchId) {
+                        knob.style.transform = `translate(0px, 0px)`;
+                        moveX = 0; moveY = 0;
+                        touchId = null;
+                    }
+                }
+            }
+            joy.addEventListener('touchend', endJoy);
+            joy.addEventListener('touchcancel', endJoy);
+
+            // Sağ Ekran Dokunmatik Kamera Döndürme
+            let isDragging = false;
+            let lastTouchX = 0, lastTouchY = 0;
+
+            window.addEventListener('touchstart', e => {
+                for(let t of e.changedTouches) {
+                    if(t.clientX > window.innerWidth / 3) {
+                        isDragging = true;
+                        lastTouchX = t.clientX;
+                        lastTouchY = t.clientY;
+                    }
+                }
+            });
+
+            window.addEventListener('touchmove', e => {
+                if(!isDragging) return;
+                for(let t of e.changedTouches) {
+                    if(t.clientX > window.innerWidth / 3) {
+                        let dx = t.clientX - lastTouchX;
+                        let dy = t.clientY - lastTouchY;
+                        player.rotY -= dx * 0.005;
+                        rotX -= dy * 0.005;
+                        rotX = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, rotX));
+                        lastTouchX = t.clientX;
+                        lastTouchY = t.clientY;
+                    }
+                }
+            });
+
+            window.addEventListener('touchend', e => {
+                isDragging = false;
+            });
+
+            document.getElementById('fire').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                shoot();
+            });
+        }
+
+        function shoot() {
+            let now = Date.now();
+            if(now - lastShot < weps[currentWep].rate) return;
+            lastShot = now;
+
+            let dir = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), player.rotY);
+            bullets.push({
+                x: player.x, y: 1.8, z: player.z,
+                dx: dir.x + (Math.random()-0.5)*weps[currentWep].spread,
+                dy: Math.sin(-rotX) + (Math.random()-0.5)*weps[currentWep].spread,
+                dz: dir.z + (Math.random()-0.5)*weps[currentWep].spread,
+                life: 100
+            });
+        }
+
+        function animate() {
+            if(!isPlaying) return;
+            requestAnimationFrame(animate);
+
+            let speed = 0.15;
+            let fwd = -moveY;
+            let side = moveX;
+            player.x += (Math.sin(player.rotY) * fwd + Math.cos(player.rotY) * side) * speed;
+            player.z += (Math.cos(player.rotY) * fwd - Math.sin(player.rotY) * side) * speed;
+            player.mesh.position.set(player.x, 0, player.z);
+            player.mesh.rotation.y = player.rotY;
+
+            camera.position.set(player.x, 2.2, player.z);
+            let lookTarget = new THREE.Vector3(
+                player.x + Math.sin(player.rotY) * -10,
+                2.2 + Math.tan(rotX) * 10,
+                player.z + Math.cos(player.rotY) * -10
+            );
+            camera.lookAt(lookTarget);
+
+            // Mermi Güncelleme
+            for(let i = bullets.length - 1; i >= 0; i--) {
+                let b = bullets[i];
+                b.x += b.dx * 2.2;
+                b.y += b.dy * 2.2;
+                b.z += b.dz * 2.2;
+                b.life--;
+
+                for(let j = bots.length - 1; j >= 0; j--) {
+                    let bot = bots[j];
+                    let dist = Math.hypot(b.x - bot.x, b.z - bot.z);
+                    if(dist < 1.6) {
+                        bot.hp -= weps[currentWep].dmg;
+                        b.life = 0;
+                        if(bot.hp <= 0) {
+                            scene.remove(bot.mesh);
+                            bots.splice(j, 1);
+                            score += 100;
+                            document.getElementById('score').innerText = `Skor: ${score} | Kalan Bot: ${bots.length}`;
+                            if(bots.length === 0) {
+                                alert("Tebrikler Tüm Botları Yendin!");
+                                location.reload();
+                            } else {
+                                spawnBot();
+                            }
+                        }
+                        break;
+                    }
+                }
+
+                if(b.life <= 0) bullets.splice(i, 1);
+            }
+
+            // Bot Yapay Zekası
+            bots.forEach(bot => {
+                let angle = Math.atan2(player.x - bot.x, player.z - bot.z);
+                bot.x += Math.sin(angle) * bot.speed;
+                bot.z += Math.cos(angle) * bot.speed;
+                bot.mesh.position.set(bot.x, 0, bot.z);
+                bot.mesh.rotation.y = angle;
+
+                let distToPlayer = Math.hypot(player.x - bot.x, player.z - bot.z);
+                if(distToPlayer < 2.0) {
+                    hp -= 0.5;
+                    document.getElementById('hp').innerText = `Can: ${Math.max(0, Math.floor(hp))}`;
+                    if(hp <= 0) {
+                        alert("Öldün! Yeniden Doğuyorsun.");
+                        respawnPlayer();
+                    }
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+    </script>
 </body>
 </html>

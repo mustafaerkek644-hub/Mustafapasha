@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mustafapasha | Arena 1v1</title>
+<meta name="theme-color" content="#09131b"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071019;color:#fff;font-family:Arial,sans-serif;overscroll-behavior:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#344b4b 0%,#111d27 48%,#050a10 100%);padding:18px}
+.introbox{width:min(460px,100%);text-align:center;padding:30px 24px;border:1px solid #e8b95c88;border-radius:22px;background:#09131bdc;box-shadow:0 20px 90px #000b}
+.logo{font-size:clamp(34px,9vw,58px);font-weight:1000;letter-spacing:2px;color:#f5c56a;text-shadow:0 3px 0 #75461c,0 0 25px #e89b36aa;margin:0 0 4px}
+.sub{letter-spacing:5px;color:#d9e2e4;font-size:11px;margin-bottom:22px}
+.introbox p{font-size:14px;color:#c1cdd1;line-height:1.5}
+button,input{font:inherit;border:0;border-radius:10px;padding:13px}
+button{width:100%;margin:5px 0;background:linear-gradient(135deg,#f6d17b,#d98b35);color:#17202a;font-weight:900;cursor:pointer}
+button.secondary{background:#243846;color:white;border:1px solid #ffffff35}
+input{width:100%;background:#0c1821;color:#fff;border:1px solid #ffffff35;margin:5px 0}
+#status{font-size:12px;color:#b5c9d1;min-height:18px;margin-top:8px}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:none;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#07121bdc;border:1px solid #ffffff2c;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #000}
+#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;color:#ffffffb0;background:#07121b99;padding:7px 11px;border-radius:9px;display:none;white-space:nowrap}
+#mobile{position:fixed;bottom:18px;left:18px;right:18px;display:none;justify-content:space-between;align-items:end;pointer-events:none;z-index:4}
+#joy{width:125px;height:125px;border:2px solid #ffffff70;border-radius:50%;background:#0a172477;position:relative;pointer-events:auto;touch-action:none}
+#knob{width:48px;height:48px;border-radius:50%;background:#f5c56acc;position:absolute;left:36px;top:36px}
+#shoot{width:86px;height:86px;border-radius:50%;background:#d84c3f;color:white;border:3px solid #ffffffa8;pointer-events:auto}#lookArea{display:none;position:fixed;z-index:2;right:0;top:0;width:54%;height:calc(100% - 135px);touch-action:none}#rotateTip{display:none;position:fixed;z-index:20;inset:0;background:#071019f2;align-items:center;justify-content:center;text-align:center;padding:25px;font-weight:800;color:#f5c56a}
+#overlay{display:none;position:fixed;inset:0;z-index:8;background:#03080bc9;align-items:center;justify-content:center;text-align:center}
+#overlay .box{background:#10202b;padding:25px;border:1px solid #ffffff30;border-radius:18px;width:min(360px,90%)}
+#settings{display:none;position:fixed;inset:0;z-index:30;background:#03080bdc;align-items:center;justify-content:center;padding:16px}
+#settings .box{width:min(430px,100%);max-height:90vh;overflow:auto;background:#10202b;border:1px solid #e8b95c77;border-radius:18px;padding:22px;box-shadow:0 18px 60px #000b}
+.setting{margin:16px 0;text-align:left}.setting label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:bold;margin-bottom:8px}
+.setting input[type=range]{width:100%;accent-color:#f5c56a;padding:0}
+.toggleline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:bold}
+.toggleline input{width:22px;height:22px;accent-color:#f5c56a}
+#settingsBtn{display:none;position:fixed;z-index:6;right:12px;top:62px;width:auto;margin:0;padding:9px 12px;background:#07121bdc;color:#fff;border:1px solid #ffffff55;pointer-events:auto}
+#crosshair{display:none;position:fixed;z-index:3;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:var(--cross-color,#ffe7a4);box-shadow:0 0 3px #000}
+#crosshair:before{width:2px;height:100%;left:9px;top:0}
+#crosshair:after{height:2px;width:100%;top:9px;left:0}
+#loadout{display:none;position:fixed;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);gap:6px;align-items:center;justify-content:center;max-width:96vw;flex-wrap:wrap}
+#loadout button{width:auto;min-width:66px;margin:0;padding:9px 10px;border:1px solid #ffffff55;background:#07121be8;color:#fff;font-size:11px}
+#loadout button.active{background:#f5c56a;color:#17202a;border-color:#ffe3a1}
+#loadout button.utility{background:#263b48}
+#flashOverlay{display:none;position:fixed;inset:0;z-index:7;background:#fff;pointer-events:none;opacity:0}
+#weaponInfo{position:fixed;right:12px;bottom:115px;z-index:5;background:#07121bdc;border:1px solid #ffffff35;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:bold;display:none}
+@media(hover:none){#loadout{bottom:145px;left:50%;width:96vw}#loadout button{padding:8px 9px;min-width:58px}#weaponInfo{bottom:230px}}
+@media(hover:none){#mobile{display:flex}#lookArea{display:block}#hint{bottom:150px}}@media(hover:none) and (orientation:portrait){#rotateTip{display:flex}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="intro"><div class="introbox">
+<div class="logo">MUSTAFAPASHA</div><div class="sub">BATTLE ARENA • 1v1</div>
+<p>3 boyutlu savaş arenasına hoş geldin. Botlara karşı antrenman yap veya oda koduyla arkadaşına meydan oku.</p>
+<button id="bot">🤖 BOTLARA KARŞI OYNA</button>
+<input id="room" maxlength="12" placeholder="Oda kodu (ör. MUSTI59)">
+<button id="host">🌐 ONLINE ODA OLUŞTUR</button>
+<button class="secondary" id="join">🔗 ODAYA KATIL</button>
+<button class="secondary" id="crateMenuBtn">🎁 KASA & ENVANTER</button>
+<button class="secondary" id="installBtn" style="display:none">📲 UYGULAMAYI YÜKLE</button>
+<div id="status">Bilgisayarda WASD + fare • Telefonda joystick + ateş</div>
+</div></div>
+<div id="hud"><div class="pill" id="hp">❤️ 100</div><div class="pill" id="round">MUSTAFAPASHA ARENA</div><div class="pill" id="score">0 : 0</div></div><button id="settingsBtn">⚙️</button><button id="viewBtn" style="display:none;position:fixed;z-index:6;right:66px;top:62px;width:auto;margin:0;padding:9px 12px;background:#07121bdc;color:#fff;border:1px solid #ffffff55">👁️ 1. ŞAHIS</button><div id="crosshair"></div><div id="flashOverlay"></div><div id="weaponInfo">M4 • 30</div><div id="loadout"><button data-weapon="m4" class="active">M4</button><button data-weapon="akm">AKM</button><button data-weapon="knife">BIÇAK</button><button data-weapon="pan">TAVA</button><button data-weapon="grenade" class="utility">EL BOMBASI</button><button data-weapon="flash" class="utility">FLASH</button></div>
+<div id="hint">Joystick: hareket • Sağ tarafı sürükle: nişan • Silah menüsü: ekipman seç • ATEŞ: kullan</div><div id="lookArea" aria-label="Kamerayı döndürmek için sürükle"></div><div id="rotateTip">📱<br><br>MUSTAFAPASHA ARENA<br><br>Oyunu oynamak için telefonunu yatay çevir</div>
+<div id="mobile"><div id="joy"><div id="knob"></div></div><button id="shoot">ATEŞ</button></div>
+<div id="cratePanel" style="display:none;position:fixed;inset:0;z-index:40;background:#03080bee;align-items:center;justify-content:center;padding:16px"><div class="box" style="width:min(430px,100%);max-height:90vh;overflow:auto;background:#10202b;border:1px solid #e8b95c77;border-radius:18px;padding:22px"><h2 style="color:#f5c56a">🎁 KASA & ENVANTER</h2><p id="coinText">Jeton: 100</p><p style="color:#b9c8ce;font-size:13px">Kasalar oyun içi jetonla açılır. İçinden yalnızca kozmetik kaplamalar çıkar.</p><button id="openCrateBtn">KASA AÇ • 100 JETON</button><p id="crateResult" style="min-height:20px;color:#f5c56a;font-weight:bold"></p><h3>Kaplamalarım</h3><div id="skinList" style="text-align:left"></div><button class="secondary" id="closeCrateBtn">KAPAT</button></div></div>
+<div id="settings"><div class="box"><h2 style="color:#f5c56a;margin-top:0">⚙️ OYUN AYARLARI</h2>
+<div class="setting"><label for="sens">Kamera / bakış hassasiyeti <span id="sensVal">1.0x</span></label><input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
+<div class="setting"><label for="aimSens">Nişan hassasiyeti <span id="aimSensVal">1.0x</span></label><input id="aimSens" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
+<div class="setting"><div class="toggleline"><label for="aimAssist">Nişan yardımı</label><input id="aimAssist" type="checkbox"></div><small style="color:#aebdc4">Açıkken ateş ederken rakibe doğru hafifçe yönelir.</small></div>
+<div class="setting"><label for="crossSize">Nişangâh boyutu <span id="crossVal">20 px</span></label><input id="crossSize" type="range" min="10" max="36" step="2" value="20"></div>
+<div class="setting"><label for="crossColor">Nişangâh rengi</label><select id="crossColor" style="width:100%;padding:10px;border-radius:9px;background:#0c1821;color:white;border:1px solid #ffffff35"><option value="#ffe7a4">Altın</option><option value="#ffffff">Beyaz</option><option value="#69ff9b">Yeşil</option><option value="#ff6969">Kırmızı</option></select></div>
+<button id="closeSettings">KAYDET VE KAPAT</button></div></div>
+<div id="overlay"><div class="box"><h2 id="result">MAÇ BİTTİ</h2><p id="resultText"></p><button id="again">TEKRAR OYNA</button><button class="secondary" id="menuBtn">ANA MENÜ</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('game'), intro=document.getElementById('intro'), hud=document.getElementById('hud'), hint=document.getElementById('hint');
+if(!window.THREE){document.getElementById('status').textContent='3D motoru yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb6bf);scene.fog=new THREE.Fog(0x9bb6bf,32,105);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x536044,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b2,2.3);sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x65734f));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(100,50,0x8c9871,0x778363);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.13;scene.add(grid);
+const obstacles=[];
+function box(x,y,z,sx,sy,sz,color,collide=true){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,r:Math.max(sx,sz)*.65});return m}
+function cylinder(x,y,z,r,h,color){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat(color));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function tree(x,z){cylinder(x,.95,z,.22,1.9,0x57432d);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3,7),mat(0x355b3d));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);obstacles.push({x,z,r:.9})}
+function crate(x,z){box(x,.65,z,1.4,1.3,1.4,0x80603c);let stripe=box(x,.66,z,1.48,.12,.16,0xc49b5a,false)}
+// perimeter walls and battlefield cover
+box(0,2,-48,100,4,2,0x46535a,false);box(0,2,48,100,4,2,0x46535a,false);box(-48,2,0,2,4,96,0x46535a,false);box(48,2,0,2,4,96,0x46535a,false);
+for(let i=0;i<22;i++){let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;if(Math.abs(x)<8&&Math.abs(z)<8)continue;if(i%3===0)tree(x,z);else if(i%3===1)crate(x,z);else box(x,.9,z,3.5,1.8,1.2,0x66706a)}
+// central landmark
+box(0,1.5,0,8,3,5,0x7c6546);box(0,3.08,0,8.5,.18,5.5,0xb18a51,false);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(37,.12,8,100),new THREE.MeshBasicMaterial({color:0xefd48a,transparent:true,opacity:.65}));ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
+function makeFighter(color,accent){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.72,5,8),mat(color));body.position.y=1.15;body.castShadow=true;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xc79a75));head.position.y=1.92;head.castShadow=true;g.add(head);let vest=new THREE.Mesh(new THREE.BoxGeometry(.92,.72,.58),mat(accent));vest.position.y=1.22;vest.castShadow=true;g.add(vest);let weapon=new THREE.Group();weapon.position.set(.48,1.48,-.52);g.add(weapon);let receiver=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.72),mat(0x20252a,.45));weapon.add(receiver);let barrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,8),mat(0x111820,.5));barrel.rotation.x=Math.PI/2;barrel.position.z=-.58;weapon.add(barrel);let stock=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.38),mat(0x554b3e));stock.position.z=.48;weapon.add(stock);let magazine=new THREE.Mesh(new THREE.BoxGeometry(.14,.32,.2),mat(0x171c20));magazine.position.set(0,-.22,-.04);weapon.add(magazine);let legs=new THREE.Mesh(new THREE.BoxGeometry(.68,.55,.42),mat(0x29343b));legs.position.y=.38;g.add(legs);let bar=new THREE.Group();let bg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.13),mat(0x171b1d));bg.position.y=2.55;g.add(bar);let fill=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.09),mat(0x51d17c));fill.position.set(0,2.55,.01);g.add(fill);g.userData={fill,weapon,weaponParts:{receiver,barrel,stock,magazine}};scene.add(g);return g}
+function setWeaponModel(f,type){if(!f?.userData.weaponParts)return;const p=f.userData.weaponParts;const skinTint=({gold:0xd9a441,crimson:0xb83b43,arctic:0x78cce8,shadow:0x515a64})[typeof equippedSkin!=='undefined'?equippedSkin:'default'];const gun=skinTint||(type==='akm'?0x76513a:0x20252a);p.receiver.material.color.set(gun);p.stock.material.color.set(type==='akm'?0x76513a:0x554b3e);p.magazine.scale.y=type==='akm'?1.25:1;p.magazine.position.y=type==='akm' ? -.25 : -.22;p.barrel.scale.y=type==='akm'?1.08:1;f.userData.weapon.visible=type==='m4'||type==='akm';}
+let me,foe,bullets=[],projectiles=[],effects=[],keys={},mouseDown=false,mouseX=innerWidth/2,mouseY=innerHeight/2,joy={x:0,y:0,fire:false},mode='bot',running=false,score=[0,0],last=performance.now(),peer=null,conn=null,remote=null,shotCooldown=0,cameraPitch=0,settings={look:1,aim:1,assist:false,cross:20,color:'#ffe7a4'};
+const weaponStats={m4:{name:'M4',damage:22,rate:.13,speed:43,ammo:30},akm:{name:'AKM',damage:30,rate:.23,speed:38,ammo:30},knife:{name:'BIÇAK',damage:45,rate:.62,ammo:'∞'},pan:{name:'TAVA',damage:38,rate:.78,ammo:'∞'}};
+let selectedWeapon='m4',grenades=2,flashes=2,utilityCooldown=0,meleeCooldown=0,flashTimer=0,botStun=0,firstPerson=false,viewGun=null;
+function makeBullet(pos,dir,owner,type='m4'){let mesh=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:owner===0?0xffe2a1:0xff685b}));mesh.position.copy(pos);scene.add(mesh);const stats=weaponStats[type]||weaponStats.m4;bullets.push({mesh,vel:dir.clone().multiplyScalar(stats.speed||38),owner,life:1.7,damage:owner===0?stats.damage:24})}
+function setSelectedWeapon(type){if(!['m4','akm','knife','pan','grenade','flash'].includes(type))return;selectedWeapon=type;document.querySelectorAll('#loadout button').forEach(b=>b.classList.toggle('active',b.dataset.weapon===type));setWeaponModel(me,type);updateWeaponInfo()}
+function updateWeaponInfo(){const names={m4:'M4',akm:'AKM',knife:'BIÇAK',pan:'TAVA',grenade:'EL BOMBASI',flash:'FLASH'};document.getElementById('weaponInfo').textContent=names[selectedWeapon]+'  •  El bombası: '+grenades+'  •  Flash: '+flashes}
+function throwUtility(type){if(utilityCooldown>0)return;let count=type==='grenade'?grenades:flashes;if(count<=0)return;utilityCooldown=1.0;if(type==='grenade')grenades--;else flashes--;updateWeaponInfo();const dir=new THREE.Vector3(Math.sin(me.rotation.y),.16,Math.cos(me.rotation.y)).normalize();const mesh=new THREE.Mesh(new THREE.SphereGeometry(type==='flash'?.18:.24,12,10),mat(type==='flash'?0xddeeff:0x344b38));mesh.position.copy(me.position).add(new THREE.Vector3(0,1.5,0)).add(dir.clone().multiplyScalar(1));scene.add(mesh);const start=mesh.position.clone(),vel=dir.multiplyScalar(12);vel.y=5.2;const item={mesh,vel,start,life:1.15,type,owner:0};projectiles.push(item)}
+function detonate(item){scene.remove(item.mesh);const target=foe.position.clone().add(new THREE.Vector3(0,1,0)),distance=item.mesh.position.distanceTo(target);if(item.type==='grenade'){const radius=8;if(distance<radius){const damage=Math.round(65*(1-distance/radius));setHP(foe,Math.max(0,(foe.userData.hp||100)-damage));if((foe.userData.hp||0)<=0)hitRound(0)}const pulse=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffa34a,transparent:true,opacity:.45}));pulse.position.copy(item.mesh.position);scene.add(pulse);effects.push({mesh:pulse,life:.35})}else{const d=me.position.distanceTo(item.mesh.position);if(d<14)flashTimer=Math.max(flashTimer,1.1);if(distance<14)botStun=1.4;const pulse=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));pulse.position.copy(item.mesh.position);scene.add(pulse);effects.push({mesh:pulse,life:.25})}}
+function meleeAttack(type){if(meleeCooldown>0)return;meleeCooldown=type==='knife'?.62:.82;const dist=me.position.distanceTo(foe.position);const reach=type==='knife'?2.7:2.4;if(dist<=reach){const desired=Math.atan2(foe.position.x-me.position.x,foe.position.z-me.position.z);const delta=Math.abs(Math.atan2(Math.sin(desired-me.rotation.y),Math.cos(desired-me.rotation.y)));if(delta<.9){const damage=weaponStats[type].damage;setHP(foe,Math.max(0,(foe.userData.hp||100)-damage));if((foe.userData.hp||0)<=0)hitRound(0)}}}
+function setHP(f,h){f.userData.hp=h;f.userData.fill.scale.x=Math.max(0,h/100);f.userData.fill.position.x=-(1.45*(1-h/100))/2;f.userData.fill.material.color.set(h>35?0x51d17c:0xe34c43)}
+function buildViewGun(){if(viewGun)camera.remove(viewGun);viewGun=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.62),mat(0x252a2e));body.position.set(.34,-.28,-.62);viewGun.add(body);const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.48,8),mat(0x111820));barrel.rotation.x=Math.PI/2;barrel.position.set(.34,-.25,-1.12);viewGun.add(barrel);const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.14),mat(0x30363a));grip.position.set(.34,-.45,-.48);viewGun.add(grip);camera.add(viewGun);viewGun.visible=firstPerson;}
+function spawn(){me=makeFighter(0x3d91b9,0x254b66);me.position.set(-10,0,0);foe=makeFighter(0xb34d43,0x71352e);foe.position.set(10,0,0);me.rotation.y=0;foe.rotation.y=Math.PI;setHP(me,100);setHP(foe,100);bullets.forEach(b=>scene.remove(b.mesh));bullets=[];projectiles.forEach(b=>scene.remove(b.mesh));projectiles=[];effects.forEach(e=>scene.remove(e.mesh));effects=[];grenades=2;flashes=2;utilityCooldown=0;meleeCooldown=0;setSelectedWeapon('m4');setWeaponModel(foe,'akm');camera.position.set(0,7,11);me.visible=!firstPerson;buildViewGun()}
+function begin(m){mode=m;score=[0,0];spawn();running=true;document.getElementById('viewBtn').style.display='block';if(screen.orientation&&screen.orientation.lock){screen.orientation.lock("landscape").catch(()=>{});}intro.style.display='none';hud.style.display='flex';hint.style.display='block';document.getElementById('settingsBtn').style.display='block';document.getElementById('crosshair').style.display='block';document.getElementById('loadout').style.display='flex';document.getElementById('weaponInfo').style.display='block';document.getElementById('overlay').style.display='none';document.getElementById('round').textContent=m==='bot'?'BOT ANTRENMANI':'ONLINE 1v1';last=performance.now();if(renderer.domElement.requestPointerLock&&matchMedia('(hover:hover)').matches)renderer.domElement.requestPointerLock();requestAnimationFrame(loop)}
+function collides(x,z){return obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+0.75)}
+function moveF(f,dx,dz,dt){let l=Math.hypot(dx,dz);if(l<.001)return;dx/=l;dz/=l;let speed=8.5;let nx=f.position.x+dx*speed*dt,nz=f.position.z+dz*speed*dt;if(!collides(nx,f.position.z))f.position.x=THREE.MathUtils.clamp(nx,-45,45);if(!collides(f.position.x,nz))f.position.z=THREE.MathUtils.clamp(nz,-45,45)}
+function aimAt(f,target){let dx=target.x-f.position.x,dz=target.z-f.position.z;f.rotation.y=Math.atan2(dx,dz)}
+function shoot(owner){const type=owner===0?selectedWeapon:(remote?.weapon||'akm');if(type==='knife'||type==='pan'){if(owner===0)meleeAttack(type);return}if(type==='grenade'||type==='flash'){if(owner===0)throwUtility(type);return}if(shotCooldown>0)return;const stats=weaponStats[type]||weaponStats.m4;shotCooldown=stats.rate;let f=owner===0?me:foe;let dir=new THREE.Vector3(Math.sin(f.rotation.y),.02,Math.cos(f.rotation.y)).normalize();if(type==='akm')dir.x+=(Math.random()-.5)*.035,dir.z+=(Math.random()-.5)*.035;let pos=f.position.clone().add(new THREE.Vector3(0,1.48,0)).add(dir.clone().multiplyScalar(1.1));makeBullet(pos,dir,owner,type)}
+function hitRound(winner){score[winner]++;document.getElementById('score').textContent=score[0]+' : '+score[1];if(score[0]>=3||score[1]>=3){if(score[0]>score[1]){wallet+=50;localStorage.setItem('mpCoins',wallet)}running=false;document.exitPointerLock?.();document.getElementById('settingsBtn').style.display='none';document.getElementById('viewBtn').style.display='none';document.getElementById('crosshair').style.display='none';document.getElementById('loadout').style.display='none';document.getElementById('weaponInfo').style.display='none';document.getElementById('result').textContent=score[0]>score[1]?'MUSTAFAPASHA KAZANDI!':'RAKİP KAZANDI!';document.getElementById('resultText').textContent='Skor: '+score[0]+' - '+score[1];document.getElementById('overlay').style.display='flex'}else{me.position.set(-10,0,0);foe.position.set(10,0,0);setHP(me,100);setHP(foe,100);bullets.forEach(b=>scene.remove(b.mesh));bullets=[]}}
+function update(dt){
+ shotCooldown=Math.max(0,shotCooldown-dt);
+ let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
+ let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+ let angle=me.rotation.y;let dx=side*Math.cos(angle)+forward*Math.sin(angle),dz=-side*Math.sin(angle)+forward*Math.cos(angle);moveF(me,dx,dz,dt);
+ if(document.pointerLockElement===renderer.domElement){me.rotation.y-=0;let ray=new THREE.Vector3((mouseX/innerWidth)*2-1,-(mouseY/innerHeight)*2+1,.5).unproject(camera);let dir=ray.sub(camera.position).normalize();let t=-camera.position.y/dir.y;let point=camera.position.clone().add(dir.multiplyScalar(t));aimAt(me,point)}
+ else if(mode==='bot')aimAt(me,foe.position);
+ if(mouseDown||keys[' ']||joy.fire){
+  if(settings.assist){let target=mode==='bot'?foe:remote?{position:new THREE.Vector3(remote.x,0,remote.z)}:null;if(target){let desired=Math.atan2(target.position.x-me.position.x,target.position.z-me.position.z);let delta=Math.atan2(Math.sin(desired-me.rotation.y),Math.cos(desired-me.rotation.y));if(Math.abs(delta)<.48)me.rotation.y+=delta*.12*settings.aim}}
+  shoot(0);
+ }
+ if(mode==='bot'){
+  let dist=me.position.distanceTo(foe.position);aimAt(foe,me.position);
+  let vx=me.position.x-foe.position.x,vz=me.position.z-foe.position.z;if(dist>12)moveF(foe,vx,vz,dt);else if(dist<7)moveF(foe,-vx,-vz,dt);else moveF(foe,-vz*.45,vx*.45,dt);
+  if(botStun<=0&&dist<34&&Math.random()<dt*2.5)shoot(1);
+ }else if(remote){foe.position.set(remote.x,0,remote.z);foe.rotation.y=remote.rot;if(remote.fire&&Math.random()<.35)shoot(1)}
+ for(let b of bullets){b.mesh.position.addScaledVector(b.vel,dt);b.life-=dt;let target=b.owner===0?foe:me;if(b.mesh.position.distanceTo(target.position.clone().add(new THREE.Vector3(0,1,0)))<.9){b.life=0;let hp=Math.max(0,(target.userData.hp||100)-(b.damage||25));setHP(target,hp);if(hp<=0)hitRound(b.owner)}if(Math.abs(b.mesh.position.x)>50||Math.abs(b.mesh.position.z)>50)b.life=0}
+ for(let item of projectiles){item.vel.y-=9.8*dt;item.mesh.position.addScaledVector(item.vel,dt);item.life-=dt;if(item.life<=0||item.mesh.position.y<.25){detonate(item);item.life=0}}
+ projectiles=projectiles.filter(item=>item.life>0);
+ for(let e of effects){e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life)*5);e.mesh.material.opacity=Math.max(0,e.life*1.8)}
+ effects=effects.filter(e=>{if(e.life<=0){scene.remove(e.mesh);return false}return true});
+ utilityCooldown=Math.max(0,utilityCooldown-dt);meleeCooldown=Math.max(0,meleeCooldown-dt);botStun=Math.max(0,botStun-dt);flashTimer=Math.max(0,flashTimer-dt);const flashEl=document.getElementById('flashOverlay');flashEl.style.display=flashTimer>0?'block':'none';flashEl.style.opacity=flashTimer>0?String(Math.min(.92,flashTimer*1.1)):'0';
+ bullets=bullets.filter(b=>{if(b.life<=0){scene.remove(b.mesh);return false}return true});
+ if(firstPerson){let eye=me.position.clone().add(new THREE.Vector3(0,1.62,0));let forwardDir=new THREE.Vector3(Math.sin(me.rotation.y),cameraPitch,Math.cos(me.rotation.y)).normalize();camera.position.lerp(eye,.45);camera.lookAt(eye.clone().add(forwardDir.multiplyScalar(12)));if(viewGun)viewGun.visible=true}else{let camOffset=new THREE.Vector3(-Math.sin(me.rotation.y)*8,5.2+cameraPitch*7,-Math.cos(me.rotation.y)*8);let desired=me.position.clone().add(camOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(me.position.clone().add(new THREE.Vector3(0,1.2,0)));if(viewGun)viewGun.visible=false}
+ document.getElementById('hp').textContent='❤️ '+Math.ceil(me.userData.hp||100);
+ if(mode==='online'&&conn?.open)conn.send({x:me.position.x,z:me.position.z,rot:me.rotation.y,fire:!!(mouseDown||joy.fire),weapon:selectedWeapon});
+}
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000);last=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});renderer.domElement.addEventListener('mousedown',()=>mouseDown=true);addEventListener('mouseup',()=>mouseDown=false);
+renderer.domElement.addEventListener('click',()=>{if(matchMedia('(hover:hover)').matches&&running&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){me.rotation.y-=e.movementX*.0025*settings.look*settings.aim}});
+const lookArea=document.getElementById('lookArea');let lookPointer=null,lastLookX=0,lastLookY=0;
+lookArea.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;lookArea.setPointerCapture(e.pointerId)});
+lookArea.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId||!running)return;let dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;if(me){me.rotation.y-=dx*.009*settings.look*settings.aim;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.006*settings.look,-.35,.65)}});
+function stopLook(e){if(lookPointer===e.pointerId)lookPointer=null}
+lookArea.addEventListener('pointerup',stopLook);lookArea.addEventListener('pointercancel',stopLook);
+const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let active=false;
+function joyMove(e){let r=joyEl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),max=38;if(l>max){x=x/l*max;y=y/l*max}joy.x=x/max;joy.y=y/max;knob.style.left=36+x+'px';knob.style.top=36+y+'px'}
+joyEl.addEventListener('pointerdown',e=>{active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(active)joyMove(e)});joyEl.addEventListener('pointerup',()=>{active=false;joy.x=joy.y=0;knob.style.left='36px';knob.style.top='36px'});
+let fireBtn=document.getElementById('shoot');fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();joy.fire=true});fireBtn.addEventListener('pointerup',()=>joy.fire=false);fireBtn.addEventListener('pointerleave',()=>joy.fire=false);
+document.getElementById('bot').onclick=()=>begin('bot');
+document.getElementById('viewBtn').onclick=()=>{firstPerson=!firstPerson;if(me)me.visible=!firstPerson;document.getElementById('viewBtn').textContent=firstPerson?'👁️ 3. ŞAHIS':'👁️ 1. ŞAHIS';if(viewGun)viewGun.visible=firstPerson;};
+document.querySelectorAll('#loadout button').forEach(btn=>btn.addEventListener('click',()=>setSelectedWeapon(btn.dataset.weapon)));
+addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if(k==='1')setSelectedWeapon('m4');if(k==='2')setSelectedWeapon('akm');if(k==='3')setSelectedWeapon('knife');if(k==='4')setSelectedWeapon('pan');if(k==='g')setSelectedWeapon('grenade');if(k==='f')setSelectedWeapon('flash')});
+function setupPeer(code,isHost){if(!window.Peer){document.getElementById('status').textContent='Online bağlantı servisi yüklenemedi.';return}let id='mustafa-arena-'+code;peer=new Peer(isHost?id:undefined);peer.on('open',()=>{if(isHost){document.getElementById('status').textContent='Oda açıldı: '+code+' • Arkadaşına kodu gönder.';begin('online')}else{conn=peer.connect(id);wire();conn.on('open',()=>begin('online'))}});if(isHost)peer.on('connection',c=>{conn=c;wire()});peer.on('error',e=>document.getElementById('status').textContent='Bağlantı hatası: '+e.type+' • Farklı bir oda kodu dene.')}
+function wire(){conn.on('data',d=>remote=d);conn.on('open',()=>document.getElementById('status').textContent='Rakip bağlandı!');conn.on('close',()=>document.getElementById('status').textContent='Rakip bağlantısı kesildi.')}
+document.getElementById('host').onclick=()=>{let code=(document.getElementById('room').value||'MUSTI59').toUpperCase().replace(/[^A-Z0-9]/g,'');setupPeer(code,true)};
+document.getElementById('join').onclick=()=>{let code=(document.getElementById('room').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){document.getElementById('status').textContent='Önce oda kodunu yaz.';return}setupPeer(code,false)};
+// Oyun içi kozmetik kasa sistemi (gerçek para veya ödeme içermez)
+const skinCatalog=[{id:'gold',name:'Altın M4',color:'#d9a441'},{id:'crimson',name:'Kızıl AKM',color:'#b83b43'},{id:'arctic',name:'Buz Mavisi',color:'#78cce8'},{id:'shadow',name:'Gölge Siyahı',color:'#515a64'}];
+let wallet=Number(localStorage.getItem('mpCoins')||100),ownedSkins=JSON.parse(localStorage.getItem('mpSkins')||'["default"]'),equippedSkin=localStorage.getItem('mpEquipped')||'default';
+function renderCrates(){document.getElementById('coinText').textContent='Jeton: '+wallet;const list=document.getElementById('skinList');list.innerHTML='';ownedSkins.forEach(id=>{let sk=skinCatalog.find(x=>x.id===id);let row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #ffffff22';let name=document.createElement('span');name.textContent=sk?sk.name:'Standart';let btn=document.createElement('button');btn.style.width='auto';btn.textContent=equippedSkin===id?'KULLANILIYOR':'KUŞAN';btn.onclick=()=>{equippedSkin=id;localStorage.setItem('mpEquipped',id);renderCrates()};row.append(name,btn);list.append(row)})}
+document.getElementById('crateMenuBtn').onclick=()=>{renderCrates();document.getElementById('cratePanel').style.display='flex'};
+document.getElementById('closeCrateBtn').onclick=()=>document.getElementById('cratePanel').style.display='none';
+document.getElementById('openCrateBtn').onclick=()=>{if(wallet<100){document.getElementById('crateResult').textContent='Yeterli jeton yok. Bot maçını kazanarak jeton topla.';return}wallet-=100;let available=skinCatalog.filter(x=>!ownedSkins.includes(x.id));if(!available.length){wallet+=100;document.getElementById('crateResult').textContent='Tüm kaplamalar sende! Jetonların iade edildi.'}else{let got=available[Math.floor(Math.random()*available.length)];ownedSkins.push(got.id);document.getElementById('crateResult').textContent='ÇIKAN: '+got.name+'!';localStorage.setItem('mpSkins',JSON.stringify(ownedSkins))}localStorage.setItem('mpCoins',wallet);renderCrates()};
+const settingsPanel=document.getElementById('settings');
+function showSettings(){settingsPanel.style.display='flex';}
+function hideSettings(){settingsPanel.style.display='none';}
+
+document.getElementById('settingsBtn').onclick=showSettings;
+document.getElementById('closeSettings').onclick=hideSettings;
+function applySettings(){
+ settings.look=Number(document.getElementById('sens').value);
+ settings.aim=Number(document.getElementById('aimSens').value);
+ settings.assist=document.getElementById('aimAssist').checked;
+ settings.cross=Number(document.getElementById('crossSize').value);
+ settings.color=document.getElementById('crossColor').value;
+ document.getElementById('sensVal').textContent=settings.look.toFixed(1)+'x';
+ document.getElementById('aimSensVal').textContent=settings.aim.toFixed(1)+'x';
+ document.getElementById('crossVal').textContent=settings.cross+' px';
+ let ch=document.getElementById('crosshair');ch.style.width=settings.cross+'px';ch.style.height=settings.cross+'px';
+ ch.style.setProperty('--cross-color',settings.color);
+ ch.style.setProperty('color',settings.color);
+ ch.querySelectorAll('*').forEach(n=>n.style.background=settings.color);
+ document.querySelector('#crosshair').style.setProperty('--unused',settings.color);
+ document.querySelector('#crosshair').style.setProperty('filter','drop-shadow(0 0 2px '+settings.color+')');
+}
+['sens','aimSens','aimAssist','crossSize','crossColor'].forEach(id=>document.getElementById(id).addEventListener('input',applySettings));
+
+document.getElementById('settingsBtn').addEventListener('click',applySettings);
+applySettings();
+document.getElementById('again').onclick=()=>begin(mode);document.getElementById('menuBtn').onclick=()=>{document.getElementById('overlay').style.display='none';intro.style.display='flex';hud.style.display='none';hint.style.display='none';document.getElementById('settingsBtn').style.display='none';document.getElementById('viewBtn').style.display='none';document.getElementById('crosshair').style.display='none';document.getElementById('loadout').style.display='none';document.getElementById('weaponInfo').style.display='none';running=false;peer?.destroy();peer=null;conn=null};
+renderer.render(scene,camera);
+let installPrompt=null;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.style.display='block'});installBtn.onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display='none'};if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>

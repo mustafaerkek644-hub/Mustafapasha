@@ -1,88 +1,111 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Mustafapasha | Case & Skin Arena</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Mustafapasha | Battle Royale Arena</title>
     <meta name="theme-color" content="#090d16">
     <style>
-        *{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
-        #game{position:fixed;inset:0}canvas{display:block;width:100%!important;height:100%!important}
-        #intro{position:fixed;inset:0;background:linear-gradient(135deg,#0d1424,#05070c);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px;overflow-y:auto}
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+        #game{position:fixed;inset:0;touch-action:none}
+        canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+        
+        #intro{position:fixed;inset:0;background:linear-gradient(135deg,#0d1424,#05070c);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px;overflow-y:auto;touch-action:auto}
         .introbox{width:min(440px,100%);background:#131c31;border:1px solid #233554;border-radius:16px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
-        .logo{font-size:26px;font-weight:900;color:#38bdf8;margin-bottom:4px;letter-spacing:1px}
-        .sub{font-size:11px;letter-spacing:3px;color:#94a3b8;margin-bottom:16px;text-transform:uppercase}
-        .section-title{font-size:13px;color:#38bdf8;margin:12px 0 6px;text-align:left;font-weight:700}
-        .introbox input{width:100%;background:#090d16;border:1px solid #334155;border-radius:8px;padding:10px;color:#fff;font-size:15px;margin-bottom:8px;text-align:center;outline:none}
+        .logo{font-size:24px;font-weight:900;color:#38bdf8;margin-bottom:4px;letter-spacing:1px}
+        .sub{font-size:11px;letter-spacing:3px;color:#94a3b8;margin-bottom:14px;text-transform:uppercase}
+        .section-title{font-size:12px;color:#38bdf8;margin:10px 0 6px;text-align:left;font-weight:700;text-transform:uppercase}
+        .introbox input{width:100%;background:#090d16;border:1px solid #334155;border-radius:8px;padding:10px;color:#fff;font-size:15px;margin-bottom:6px;text-align:center;outline:none}
         .introbox input:focus{border-color:#38bdf8}
         .row-group{display:flex;gap:8px;margin-bottom:8px}
-        .introbox button{width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:10px}
-        .introbox button:active{background:#0369a1}
-        .skin-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:8px;border-radius:6px;font-size:12px;flex:1;cursor:pointer;font-weight:600}
-        .skin-btn.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+        .start-btn{width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;margin-top:12px;letter-spacing:0.5px}
+        .start-btn:active{background:#0369a1}
         
-        #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
-        .pill{background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.1);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+        .opt-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:9px 6px;border-radius:8px;font-size:12px;flex:1;cursor:pointer;font-weight:700}
+        .opt-btn.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+        .mode-btn.active{background:#eab308;color:#000;border-color:#fde047}
+
+        #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none;gap:6px}
+        .pill{background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;backdrop-filter:blur(4px)}
         
-        #menu-bar{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;background:rgba(15,23,42,0.85);padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(4px)}
-        .action-btn{background:#1e293b;color:#94a3b8;border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+        #menu-bar{position:fixed;bottom:155px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;background:rgba(15,23,42,0.85);padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)}
+        .action-btn{background:#1e293b;color:#94a3b8;border:none;padding:6px 11px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
         .action-btn.active{background:#0284c7;color:#fff}
 
-        /* Kutu Açılımı Modal Ekranı */
-        #case-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
-        .case-box{background:#131c31;border:2px solid #38bdf8;border-radius:16px;padding:24px;text-align:center;width:min(360px,100%)}
-        .case-result{font-size:20px;font-weight:900;margin:20px 0;padding:15px;border-radius:8px;background:#090d16}
+        #case-modal, #end-modal{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+        .modal-box{background:#131c31;border:2px solid #38bdf8;border-radius:16px;padding:24px;text-align:center;width:min(360px,100%)}
+        .case-result{font-size:18px;font-weight:900;margin:18px 0;padding:15px;border-radius:8px;background:#090d16}
         .rare{color:#38bdf8} .epic{color:#a855f7} .legendary{color:#eab308}
 
         #mobile{position:fixed;inset:0;pointer-events:none;z-index:5}
-        #joy{position:absolute;bottom:24px;left:24px;width:120px;height:120px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.15);border-radius:50%;pointer-events:auto;touch-action:none}
-        #knob{position:absolute;top:36px;left:36px;width:48px;height:48px;background:rgba(56,189,248,0.6);border-radius:50%;pointer-events:none}
-        #fire{position:absolute;bottom:24px;right:24px;width:76px;height:76px;background:rgba(239,68,68,0.8);border:2px solid rgba(255,255,255,0.3);border-radius:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 4px 20px rgba(239,68,68,0.4)}
+        #joy{position:absolute;bottom:24px;left:24px;width:120px;height:120px;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);border-radius:50%;pointer-events:auto;touch-action:none}
+        #knob{position:absolute;top:36px;left:36px;width:48px;height:48px;background:rgba(56,189,248,0.8);border-radius:50%;pointer-events:none}
+        #fire{position:absolute;bottom:30px;right:24px;width:82px;height:82px;background:rgba(239,68,68,0.85);border:3px solid rgba(255,255,255,0.35);border-radius:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;box-shadow:0 4px 20px rgba(239,68,68,0.5);touch-action:none}
         #fire:active{transform:scale(0.92)}
+        #crosshair{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:2px solid rgba(56,189,248,0.8);border-radius:50%;pointer-events:none;z-index:4;display:none}
     </style>
 </head>
 <body>
     <div id="intro">
         <div class="introbox">
             <div class="logo">MUSTAFAPASHA ARENA</div>
-            <div class="sub">Skins & Case Edition</div>
+            <div class="sub">Battle Royale & Skins</div>
             
-            <div class="section-title">Karakter Adı</div>
-            <input type="text" id="pname" placeholder="İsmini gir..." value="Mustafa" maxlength="12">
-            
-            <div class="section-title">Karakter Görünümü (Skin)</div>
+            <div class="section-title">Oyun Modu</div>
             <div class="row-group">
-                <button class="skin-btn active" id="s1" onclick="setSkin(0, 0x38bdf8)">Mavi Komando</button>
-                <button class="skin-btn" id="s2" onclick="setSkin(1, 0xeab308)">Altın Muhafız</button>
-                <button class="skin-btn" id="s3" onclick="setSkin(2, 0xa855f7)">Mor Suikastçı</button>
+                <button class="opt-btn mode-btn active" id="m-br" onclick="setMode('br')">🏆 Hayatta Kalma (10 Kişi)</button>
+                <button class="opt-btn mode-btn" id="m-dm" onclick="setMode('dm')">⚔️ Klasik Arena</button>
             </div>
 
-            <button onclick="startGame()">OYUNA BAŞLA</button>
+            <div class="section-title">Oyuncu Adı</div>
+            <input type="text" id="pname" placeholder="İsmini gir..." value="Mustafa" maxlength="12">
+            
+            <div class="section-title">Karakter Kıyafeti (Skin)</div>
+            <div class="row-group">
+                <button class="opt-btn active" id="s1" onclick="setSkin(0, 0x0284c7)">Mavi Komando</button>
+                <button class="opt-btn" id="s2" onclick="setSkin(1, 0xeab308)">Altın Kral</button>
+                <button class="opt-btn" id="s3" onclick="setSkin(2, 0x9333ea)">Mor Gölge</button>
+            </div>
+
+            <button class="start-btn" onclick="startGame()">HARİTAYA ATLA</button>
         </div>
     </div>
 
-    <!-- Kutu Açılımı Penceresi -->
     <div id="case-modal">
-        <div class="case-box">
+        <div class="modal-box">
             <div class="logo">KASA AÇILIŞI</div>
             <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Maliyet: 200 $</div>
             <div class="case-result" id="case-text">Kutuyu Açmak için Butona Bas!</div>
-            <button onclick="openCase()">KUTUYU AÇ</button>
-            <button style="background:#334155; margin-top:6px;" onclick="closeCaseModal()">OYUNA DÖN</button>
+            <button class="start-btn" onclick="openCase()">KUTUYU AÇ</button>
+            <button class="start-btn" style="background:#334155; margin-top:8px;" onclick="closeCaseModal()">OYUNA DÖN</button>
+        </div>
+    </div>
+
+    <div id="end-modal">
+        <div class="modal-box">
+            <div class="logo" id="end-title">OYUN BİTTİ</div>
+            <div class="case-result" id="end-desc">Sıralama: #1</div>
+            <button class="start-btn" onclick="location.reload()">TEKRAR OYNA</button>
         </div>
     </div>
 
     <div id="hud" style="display:none;">
-        <div class="pill" id="hp">Can: 100</div>
-        <div class="pill" id="money">Para: 100 $</div>
-        <div class="pill" id="score">Skor: 0 | Bot: 6</div>
+        <div class="pill" id="hp">❤️ 100</div>
+        <div class="pill" id="alive" style="color:#fde047;">👥 Kalan: 10</div>
+        <div class="pill" id="money">💰 100 $</div>
     </div>
 
     <div id="menu-bar" style="display:none;">
         <button class="action-btn active" onclick="setWep(0)">M4</button>
         <button class="action-btn" onclick="setWep(1)">AKM</button>
         <button class="action-btn" onclick="setWep(2)">AWP</button>
-        <button class="action-btn" style="background:#eab308; color:#000;" onclick="showCaseModal()">🎁 KASA AÇ (200$)</button>
+        <button class="action-btn" style="background:#eab308; color:#000;" onclick="showCaseModal()">🎁 KASA (200$)</button>
     </div>
+
+    <div id="crosshair"></div>
 
     <div id="mobile" style="display:none;">
         <div id="joy"><div id="knob"></div></div>
@@ -95,15 +118,23 @@
     <script>
         let scene, camera, renderer;
         let player, bots = [], bullets = [];
-        let moveX = 0, moveY = 0, rotX = 0, rotY = 0;
-        let isPlaying = false, hp = 100, score = 0, money = 100;
-        let currentWep = 0, selectedSkinColor = 0x38bdf8;
+        let moveX = 0, moveY = 0, rotX = 0;
+        let isPlaying = false, hp = 100, kills = 0, money = 100;
+        let currentWep = 0, selectedSkinColor = 0x0284c7, gameMode = 'br';
+        let walkTime = 0;
+
         const weps = [
-            {name:'M4', dmg:25, rate:150, spread:0.04},
-            {name:'AKM', dmg:40, rate:250, spread:0.06},
-            {name:'AWP', dmg:95, rate:800, spread:0.005}
+            {name:'M4', dmg:26, rate:160, spread:0.03},
+            {name:'AKM', dmg:42, rate:250, spread:0.05},
+            {name:'AWP', dmg:100, rate:850, spread:0.005}
         ];
         let lastShot = 0;
+
+        function setMode(m) {
+            gameMode = m;
+            document.getElementById('m-br').classList.toggle('active', m === 'br');
+            document.getElementById('m-dm').classList.toggle('active', m === 'dm');
+        }
 
         function setSkin(idx, colorHex) {
             selectedSkinColor = colorHex;
@@ -117,6 +148,7 @@
             document.getElementById('hud').style.display = 'flex';
             document.getElementById('menu-bar').style.display = 'flex';
             document.getElementById('mobile').style.display = 'block';
+            document.getElementById('crosshair').style.display = 'block';
 
             init();
             isPlaying = true;
@@ -125,7 +157,7 @@
 
         function setWep(idx) {
             currentWep = idx;
-            document.querySelectorAll('.action-btn').forEach((b,i) => {
+            document.querySelectorAll('#menu-bar .action-btn').forEach((b,i) => {
                 if(i < 3) b.classList.toggle('active', i === idx);
             });
         }
@@ -134,248 +166,396 @@
         function closeCaseModal() { document.getElementById('case-modal').style.display = 'none'; }
 
         function openCase() {
+            const resBox = document.getElementById('case-text');
             if(money < 200) {
-                document.getElementById('case-textinnerHTML').innerText = "Yetersiz Para! (200$ Lazım)";
+                resBox.className = "case-result";
+                resBox.innerText = "Yetersiz Para! (200$ Lazım)";
                 return;
             }
             money -= 200;
-            updateHud();
-
             let rand = Math.random();
-            let prize = "";
-            let cls = "";
             if(rand < 0.6) {
-                prize = "Klasik P, 50$ Kazandın!";
-                money += 50;
-                cls = "rare";
+                resBox.innerText = "RARE: Askeri Kıyafet +100$!";
+                resBox.className = "case-result rare";
+                money += 100;
             } else if(rand < 0.9) {
-                prize = "EPIC Görünüm! 300$ Kazandın!";
-                money += 300;
-                cls = "epic";
+                resBox.innerText = "EPIC: Mor Elit Zırh +350$!";
+                resBox.className = "case-result epic";
+                money += 350;
+                updateCharacterColor(player.human, 0x9333ea);
             } else {
-                prize = "🔥 LEGENDARY EFSANEVİ ÖDÜL! 1000$ Kazandın!";
+                resBox.innerText = "🔥 LEGENDARY: Altın İmparator +1000$!";
+                resBox.className = "case-result legendary";
                 money += 1000;
-                cls = "legendary";
+                updateCharacterColor(player.human, 0xeab308);
             }
             updateHud();
-            let resBox = document.getElementById('case-text');
-            resBox.className = "case-result " + cls;
-            resBox.innerText = prize;
+        }
+
+        function updateCharacterColor(humanObj, newColor) {
+            humanObj.torso.material.color.setHex(newColor);
+            humanObj.leftArm.material.color.setHex(newColor);
+            humanObj.rightArm.material.color.setHex(newColor);
         }
 
         function updateHud() {
-            document.getElementById('hp').innerText = `Can: ${Math.max(0, Math.floor(hp))}`;
-            document.getElementById('money').innerText = `Para: ${money} $`;
-            document.getElementById('score').innerText = `Skor: ${score} | Bot: ${bots.length}`;
+            document.getElementById('hp').innerText = `❤️ ${Math.max(0, Math.floor(hp))}`;
+            document.getElementById('money').innerText = `💰 ${money} $`;
+            if(gameMode === 'br') {
+                document.getElementById('alive').innerText = `👥 Kalan: ${bots.length + 1}/10`;
+            } else {
+                document.getElementById('alive').innerText = `💀 Leş: ${kills}`;
+            }
+        }
+
+        // Gerçekçi Eklemli İnsan Modeli Oluşturucu
+        function createHumanModel(shirtColor) {
+            const group = new THREE.Group();
+            const shirtMat = new THREE.MeshLambertMaterial({color: shirtColor});
+            const skinMat = new THREE.MeshLambertMaterial({color: 0xffdbac}); // Ten rengi
+            const hairMat = new THREE.MeshLambertMaterial({color: 0x1e1b18}); // Saç rengi
+            const pantsMat = new THREE.MeshLambertMaterial({color: 0x1e293b}); // Pantolon
+            const shoeMat = new THREE.MeshLambertMaterial({color: 0x090d16}); // Ayakkabı
+
+            // Gövde (Torso)
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.95, 12), shirtMat);
+            torso.position.y = 1.25;
+            group.add(torso);
+
+            // Boyun ve Yuvarlak Kafa
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 8), skinMat);
+            neck.position.y = 1.78;
+            group.add(neck);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+            head.position.y = 2.02;
+            group.add(head);
+
+            // Saç / Şapka Detayı
+            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), hairMat);
+            hair.position.y = 2.04;
+            group.add(hair);
+
+            // Kollar (Omuzdan dönen pivot grupları)
+            const leftArmPivot = new THREE.Group();
+            leftArmPivot.position.set(-0.42, 1.65, 0);
+            const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.75, 8), shirtMat);
+            leftArm.position.y = -0.35;
+            const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), skinMat);
+            leftHand.position.y = -0.75;
+            leftArmPivot.add(leftArm, leftHand);
+            group.add(leftArmPivot);
+
+            const rightArmPivot = new THREE.Group();
+            rightArmPivot.position.set(0.42, 1.65, 0);
+            const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.75, 8), shirtMat);
+            rightArm.position.y = -0.35;
+            const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), skinMat);
+            rightHand.position.y = -0.75;
+            // Silah modeli
+            const gun = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.65), new THREE.MeshLambertMaterial({color: 0x0f172a}));
+            gun.position.set(0, -0.7, -0.25);
+            rightArmPivot.add(rightArm, rightHand, gun);
+            rightArmPivot.rotation.x = Math.PI / 3; // Silah tutma duruşu
+            group.add(rightArmPivot);
+
+            // Bacaklar (Kalçadan dönen pivot grupları)
+            const leftLegPivot = new THREE.Group();
+            leftLegPivot.position.set(-0.16, 0.8, 0);
+            const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.75, 8), pantsMat);
+            leftLeg.position.y = -0.37;
+            const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat);
+            leftShoe.position.set(0, -0.75, -0.04);
+            leftLegPivot.add(leftLeg, leftShoe);
+            group.add(leftLegPivot);
+
+            const rightLegPivot = new THREE.Group();
+            rightLegPivot.position.set(0.16, 0.8, 0);
+            const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.75, 8), pantsMat);
+            rightLeg.position.y = -0.37;
+            const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat);
+            rightShoe.position.set(0, -0.75, -0.04);
+            rightLegPivot.add(rightLeg, rightShoe);
+            group.add(rightLegPivot);
+
+            return { group, torso, leftArm, rightArm, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot };
+        }
+
+        function animateHuman(human, speedFactor, time) {
+            if(speedFactor > 0.01) {
+                const swing = Math.sin(time * 10) * 0.65;
+                human.leftLegPivot.rotation.x = swing;
+                human.rightLegPivot.rotation.x = -swing;
+                human.leftArmPivot.rotation.x = -swing * 0.7;
+            } else {
+                human.leftLegPivot.rotation.x = 0;
+                human.rightLegPivot.rotation.x = 0;
+                human.leftArmPivot.rotation.x = 0;
+            }
         }
 
         function init() {
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0b132b);
-            scene.fog = new THREE.FogExp2(0x0b132b, 0.012);
+            scene.background = new THREE.Color(0x0f172a);
+            scene.fog = new THREE.FogExp2(0x0f172a, 0.009);
 
-            camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.1, 1000);
 
             renderer = new THREE.WebGLRenderer({antialias:true});
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             document.getElementById('game').appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-            dirLight.position.set(50, 100, 50);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(60, 120, 60);
             scene.add(dirLight);
 
-            // Harita Zemi̇ni ve Engeller
-            const floor = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({color: 0x1e293b}));
+            // Battle Royale Adası Zemini
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), new THREE.MeshLambertMaterial({color: 0x1e293b}));
             floor.rotation.x = -Math.PI / 2;
             scene.add(floor);
 
-            const boxMats = [
+            // Harita Yapıları / Siperler / Evler
+            const wallMats = [
                 new THREE.MeshLambertMaterial({color: 0x334155}),
                 new THREE.MeshLambertMaterial({color: 0x475569}),
                 new THREE.MeshLambertMaterial({color: 0x1e3a8a})
             ];
-            for(let i=0; i<40; i++) {
-                const w = 5 + Math.random() * 8;
-                const h = 5 + Math.random() * 10;
-                const d = 5 + Math.random() * 8;
-                const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMats[Math.floor(Math.random()*boxMats.length)]);
-                box.position.set((Math.random()-0.5)*240, h/2, (Math.random()-0.5)*240);
+            for(let i=0; i<50; i++) {
+                const w = 6 + Math.random() * 10;
+                const h = 4 + Math.random() * 12;
+                const d = 6 + Math.random() * 10;
+                const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMats[Math.floor(Math.random()*wallMats.length)]);
+                box.position.set((Math.random()-0.5)*300, h/2, (Math.random()-0.5)*300);
                 scene.add(box);
             }
 
-            player = { x: 0, z: 0, rotY: 0, mesh: createHumanoidMesh(selectedSkinColor) };
-            scene.add(player.mesh);
-            respawnPlayer();
+            // Oyuncu (1. Kişi)
+            const pHuman = createHumanModel(selectedSkinColor);
+            player = {
+                x: (Math.random() - 0.5) * 200,
+                z: (Math.random() - 0.5) * 200,
+                rotY: 0,
+                human: pHuman
+            };
+            scene.add(player.human.group);
 
-            for(let i=0; i<6; i++) spawnBot();
+            // Diğer 9 Oyuncu (Toplam 10 Kişi)
+            const botColors = [0xef4444, 0xf97316, 0x10b981, 0xec4899, 0x6366f1, 0x14b8a6, 0xf43f5e, 0x8b5cf6, 0xd97706];
+            const botCount = gameMode === 'br' ? 9 : 6;
+            for(let i=0; i<botCount; i++) {
+                spawnBot(botColors[i % botColors.length]);
+            }
+            updateHud();
 
             setupControls();
             window.addEventListener('resize', onWindowResize);
         }
 
-        function createHumanoidMesh(colorHex) {
-            const group = new THREE.Group();
-            const mat = new THREE.MeshLambertMaterial({color: colorHex});
-            const skinMat = new THREE.MeshLambertMaterial({color: 0xf1f5f9});
-            const pantMat = new THREE.MeshLambertMaterial({color: 0x0f172a});
-
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), mat);
-            torso.position.y = 1.3;
-            group.add(torso);
-
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat);
-            head.position.y = 2.1;
-            group.add(head);
-
-            const armGeo = new THREE.BoxGeometry(0.3, 1.0, 0.3);
-            const leftArm = new THREE.Mesh(armGeo, mat); leftArm.position.set(-0.6, 1.3, 0); group.add(leftArm);
-            const rightArm = new THREE.Mesh(armGeo, mat); rightArm.position.set(0.6, 1.3, 0); group.add(rightArm);
-
-            const legGeo = new THREE.BoxGeometry(0.35, 1.1, 0.35);
-            const leftLeg = new THREE.Mesh(legGeo, pantMat); leftLeg.position.set(-0.25, 0.55, 0); group.add(leftLeg);
-            const rightLeg = new THREE.Mesh(legGeo, pantMat); rightLeg.position.set(0.25, 0.55, 0); group.add(rightLeg);
-
-            return group;
-        }
-
-        function spawnBot() {
-            const bx = (Math.random() - 0.5) * 220;
-            const bz = (Math.random() - 0.5) * 220;
-            const bMesh = createHumanoidMesh(0xef4444);
-            bMesh.position.set(bx, 0, bz);
-            scene.add(bMesh);
-            bots.push({ mesh: bMesh, x: bx, z: bz, hp: 100, speed: 0.07 + Math.random()*0.05 });
-        }
-
-        function respawnPlayer() {
-            player.x = (Math.random() - 0.5) * 120;
-            player.z = (Math.random() - 0.5) * 120;
-            hp = 100;
-            updateHud();
+        function spawnBot(colorHex) {
+            const bx = (Math.random() - 0.5) * 260;
+            const bz = (Math.random() - 0.5) * 260;
+            const bHuman = createHumanModel(colorHex || 0xef4444);
+            bHuman.group.position.set(bx, 0, bz);
+            scene.add(bHuman.group);
+            bots.push({
+                human: bHuman,
+                x: bx,
+                z: bz,
+                hp: 100,
+                speed: 0.065 + Math.random()*0.04,
+                fireCooldown: 0
+            });
         }
 
         function setupControls() {
-            let joy = document.getElementById('joy');
-            let knob = document.getElementById('knob');
-            let joyRect = joy.getBoundingClientRect();
-            let center = {x: 60, y: 60};
-            let touchId = null;
+            const joy = document.getElementById('joy');
+            const knob = document.getElementById('knob');
+            let joyId = null;
 
             joy.addEventListener('touchstart', e => {
-                touchId = e.changedTouches[0].identifier;
-                joyRect = joy.getBoundingClientRect();
-            });
+                e.preventDefault();
+                e.stopPropagation();
+                joyId = e.changedTouches[0].identifier;
+            }, {passive: false});
 
             joy.addEventListener('touchmove', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                const rect = joy.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
                 for(let t of e.changedTouches) {
-                    if(t.identifier === touchId) {
-                        let dx = t.clientX - joyRect.left - center.x;
-                        let dy = t.clientY - joyRect.top - center.y;
+                    if(t.identifier === joyId) {
+                        let dx = t.clientX - cx;
+                        let dy = t.clientY - cy;
                         let dist = Math.hypot(dx, dy);
                         let maxDist = 45;
                         if(dist > maxDist) { dx *= maxDist / dist; dy *= maxDist / dist; }
                         knob.style.transform = `translate(${dx}px, ${dy}px)`;
-                        moveX = dx / maxDist; moveY = dy / maxDist;
+                        moveX = dx / maxDist;
+                        moveY = dy / maxDist;
                     }
                 }
-            });
+            }, {passive: false});
 
-            function endJoy(e) {
+            const resetJoy = e => {
                 for(let t of e.changedTouches) {
-                    if(t.identifier === touchId) {
+                    if(t.identifier === joyId) {
                         knob.style.transform = `translate(0px, 0px)`;
-                        moveX = 0; moveY = 0; touchId = null;
+                        moveX = 0; moveY = 0; joyId = null;
                     }
                 }
-            }
-            joy.addEventListener('touchend', endJoy);
-            joy.addEventListener('touchcancel', endJoy);
+            };
+            joy.addEventListener('touchend', resetJoy);
+            joy.addEventListener('touchcancel', resetJoy);
 
-            let isDragging = false;
-            let lastTouchX = 0, lastTouchY = 0;
-
+            // Kamera Döndürme (Sağ Taraf Dokunmatik)
+            let camId = null, lastX = 0, lastY = 0;
             window.addEventListener('touchstart', e => {
                 for(let t of e.changedTouches) {
-                    if(t.clientX > window.innerWidth / 3) {
-                        isDragging = true; lastTouchX = t.clientX; lastTouchY = t.clientY;
+                    if(t.identifier !== joyId && t.target.id !== 'fire' && !t.target.closest('#menu-bar') && !t.target.closest('.modal-box')) {
+                        camId = t.identifier;
+                        lastX = t.clientX;
+                        lastY = t.clientY;
                     }
                 }
-            });
+            }, {passive: false});
 
             window.addEventListener('touchmove', e => {
-                if(!isDragging) return;
                 for(let t of e.changedTouches) {
-                    if(t.clientX > window.innerWidth / 3) {
-                        let dx = t.clientX - lastTouchX;
-                        let dy = t.clientY - lastTouchY;
-                        player.rotY -= dx * 0.005;
+                    if(t.identifier === camId) {
+                        let dx = t.clientX - lastX;
+                        let dy = t.clientY - lastY;
+                        player.rotY -= dx * 0.006;
                         rotX -= dy * 0.005;
-                        rotX = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, rotX));
-                        lastTouchX = t.clientX; lastTouchY = t.clientY;
+                        rotX = Math.max(-0.6, Math.min(0.6, rotX));
+                        lastX = t.clientX;
+                        lastY = t.clientY;
                     }
+                }
+            }, {passive: false});
+
+            window.addEventListener('touchend', e => {
+                for(let t of e.changedTouches) {
+                    if(t.identifier === camId) camId = null;
                 }
             });
 
-            window.addEventListener('touchend', () => { isDragging = false; });
-
-            document.getElementById('fire').addEventListener('touchstart', (e) => {
+            // Ateş Butonu
+            const fireBtn = document.getElementById('fire');
+            fireBtn.addEventListener('touchstart', e => {
                 e.preventDefault();
-                shoot();
+                e.stopPropagation();
+                shoot(player.x, player.z, player.rotY, rotX, true);
+            }, {passive: false});
+        }
+
+        function shoot(ox, oz, ry, rx, isPlayer) {
+            if(isPlayer) {
+                let now = Date.now();
+                if(now - lastShot < weps[currentWep].rate) return;
+                lastShot = now;
+            }
+            const spread = isPlayer ? weps[currentWep].spread : 0.08;
+            const dmg = isPlayer ? weps[currentWep].dmg : 12;
+
+            bullets.push({
+                x: ox - Math.sin(ry) * 0.8,
+                y: 1.5,
+                z: oz - Math.cos(ry) * 0.8,
+                dx: -Math.sin(ry) + (Math.random()-0.5)*spread,
+                dy: Math.sin(-rx) + (Math.random()-0.5)*spread,
+                dz: -Math.cos(ry) + (Math.random()-0.5)*spread,
+                dmg: dmg,
+                isPlayer: isPlayer,
+                life: 90
             });
         }
 
-        function shoot() {
-            let now = Date.now();
-            if(now - lastShot < weps[currentWep].rate) return;
-            lastShot = now;
-
-            let dir = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), player.rotY);
-            bullets.push({
-                x: player.x, y: 1.8, z: player.z,
-                dx: dir.x + (Math.random()-0.5)*weps[currentWep].spread,
-                dy: Math.sin(-rotX) + (Math.random()-0.5)*weps[currentWep].spread,
-                dz: dir.z + (Math.random()-0.5)*weps[currentWep].spread,
-                life: 100
-            });
+        function showEndScreen(title, desc) {
+            isPlaying = false;
+            document.getElementById('end-title').innerText = title;
+            document.getElementById('end-desc').innerText = desc;
+            document.getElementById('end-modal').style.display = 'flex';
         }
 
         function animate() {
             if(!isPlaying) return;
             requestAnimationFrame(animate);
+            walkTime += 0.016;
 
-            let speed = 0.15;
-            player.x += (Math.sin(player.rotY) * -moveY + Math.cos(player.rotY) * moveX) * speed;
-            player.z += (Math.cos(player.rotY) * -moveY - Math.sin(player.rotY) * moveX) * speed;
-            player.mesh.position.set(player.x, 0, player.z);
-            player.mesh.rotation.y = player.rotY;
+            // Oyuncu Hareketi
+            const speed = 0.18;
+            const moveMag = Math.hypot(moveX, moveY);
+            if(moveMag > 0.05) {
+                player.x += (Math.sin(player.rotY) * -moveY + Math.cos(player.rotY) * moveX) * speed;
+                player.z += (Math.cos(player.rotY) * -moveY - Math.sin(player.rotY) * moveX) * speed;
+            }
+            player.human.group.position.set(player.x, 0, player.z);
+            player.human.group.rotation.y = player.rotY;
+            animateHuman(player.human, moveMag, walkTime);
 
-            camera.position.set(player.x, 2.2, player.z);
-            camera.lookAt(new THREE.Vector3(
-                player.x + Math.sin(player.rotY) * -10,
-                2.2 + Math.tan(rotX) * 10,
-                player.z + Math.cos(player.rotY) * -10
-            ));
+            // 3. Şahıs (TPS) Omuz Kamerası - İnsan Karakterini Görebilmen İçin
+            const camDist = 3.8;
+            const camHeight = 2.5;
+            camera.position.set(
+                player.x + Math.sin(player.rotY) * camDist,
+                camHeight - rotX * 1.5,
+                player.z + Math.cos(player.rotY) * camDist
+            );
+            camera.lookAt(
+                player.x - Math.sin(player.rotY) * 10,
+                1.6 + rotX * 8,
+                player.z - Math.cos(player.rotY) * 10
+            );
 
+            // Mermiler
             for(let i = bullets.length - 1; i >= 0; i--) {
                 let b = bullets[i];
-                b.x += b.dx * 2.2; b.y += b.dy * 2.2; b.z += b.dz * 2.2; b.life--;
+                b.x += b.dx * 2.4;
+                b.y += b.dy * 2.4;
+                b.z += b.dz * 2.4;
+                b.life--;
 
+                // Oyuncuya isabet
+                if(!b.isPlayer && Math.hypot(b.x - player.x, b.z - player.z) < 0.8) {
+                    hp -= b.dmg;
+                    b.life = 0;
+                    updateHud();
+                    if(hp <= 0) {
+                        if(gameMode === 'br') {
+                            showEndScreen("ELENDİN!", `Sıralama: #${bots.length + 1} | Leş: ${kills}`);
+                        } else {
+                            hp = 100;
+                            player.x = (Math.random()-0.5)*150;
+                            player.z = (Math.random()-0.5)*150;
+                            updateHud();
+                        }
+                    }
+                }
+
+                // Botlara isabet
                 for(let j = bots.length - 1; j >= 0; j--) {
                     let bot = bots[j];
-                    if(Math.hypot(b.x - bot.x, b.z - bot.z) < 1.6) {
-                        bot.hp -= weps[currentWep].dmg;
+                    if(Math.hypot(b.x - bot.x, b.z - bot.z) < 0.9) {
+                        bot.hp -= b.dmg;
                         b.life = 0;
                         if(bot.hp <= 0) {
-                            scene.remove(bot.mesh);
+                            scene.remove(bot.human.group);
                             bots.splice(j, 1);
-                            score += 100;
-                            money += 75; // Her bot öldürme başına 75 dolar para!
+                            if(b.isPlayer) {
+                                kills++;
+                                money += 100;
+                            }
                             updateHud();
-                            if(bots.length === 0) {
-                                alert("Tebrikler Tüm Botları Yendin!");
-                                location.reload();
+
+                            if(gameMode === 'br') {
+                                if(bots.length === 0) {
+                                    money += 500;
+                                    showEndScreen("🏆 BOOYAH! KAZANDIN!", `10 Kişi Arasından 1. Oldun! (+500$)`);
+                                }
                             } else {
                                 spawnBot();
                             }
@@ -386,21 +566,40 @@
                 if(b.life <= 0) bullets.splice(i, 1);
             }
 
-            bots.forEach(bot => {
-                let angle = Math.atan2(player.x - bot.x, player.z - bot.z);
-                bot.x += Math.sin(angle) * bot.speed;
-                bot.z += Math.cos(angle) * bot.speed;
-                bot.mesh.position.set(bot.x, 0, bot.z);
-                bot.mesh.rotation.y = angle;
+            // Bot Yapay Zekası (Birbirleriyle ve Seninle Savaşırlar)
+            bots.forEach((bot, idx) => {
+                // En yakın hedefi bul (Oyuncu veya başka bir bot)
+                let targetX = player.x, targetZ = player.z;
+                let minDist = Math.hypot(player.x - bot.x, player.z - bot.z);
 
-                if(Math.hypot(player.x - bot.x, player.z - bot.z) < 2.0) {
-                    hp -= 0.5;
-                    updateHud();
-                    if(hp <= 0) {
-                        alert("Öldün! Yeniden Doğuyorsun.");
-                        respawnPlayer();
+                if(gameMode === 'br') {
+                    bots.forEach((other, oIdx) => {
+                        if(idx !== oIdx) {
+                            let d = Math.hypot(other.x - bot.x, other.z - bot.z);
+                            if(d < minDist) {
+                                minDist = d;
+                                targetX = other.x;
+                                targetZ = other.z;
+                            }
+                        }
+                    });
+                }
+
+                let angle = Math.atan2(bot.x - targetX, bot.z - targetZ);
+                bot.human.group.rotation.y = angle;
+
+                if(minDist > 12) {
+                    bot.x -= Math.sin(angle) * bot.speed;
+                    bot.z -= Math.cos(angle) * bot.speed;
+                    animateHuman(bot.human, 1, walkTime + idx);
+                } else {
+                    animateHuman(bot.human, 0, walkTime);
+                    if(Date.now() - bot.fireCooldown > 1400) {
+                        bot.fireCooldown = Date.now();
+                        shoot(bot.x, bot.z, angle, 0, false);
                     }
                 }
+                bot.human.group.position.set(bot.x, 0, bot.z);
             });
 
             renderer.render(scene, camera);
